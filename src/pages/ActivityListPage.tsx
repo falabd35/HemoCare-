@@ -1,0 +1,46 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import MobileLayout from "@/components/layout/MobileLayout";
+import PageHeader from "@/components/layout/PageHeader";
+import SeverityBadge from "@/components/ui/SeverityBadge";
+import { useNavigate } from "react-router-dom";
+import { Footprints } from "lucide-react";
+
+export default function ActivityListPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [activities, setActivities] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (user) {
+      supabase.from("activities").select("*").eq("user_id", user.id)
+        .order("activity_date", { ascending: false })
+        .then(({ data }) => setActivities(data || []));
+    }
+  }, [user]);
+
+  return (
+    <MobileLayout showNav={false}>
+      <PageHeader title="سجل النشاط البدني" />
+      <div className="px-4 py-4 space-y-3">
+        {activities.length === 0 && (
+          <p className="text-center text-muted-foreground py-8">لا توجد أنشطة مسجلة</p>
+        )}
+        {activities.map((a) => (
+          <div key={a.id} className="bg-card rounded-xl p-4 border border-border flex items-center gap-3">
+            <Footprints size={24} className="text-accent" />
+            <div className="flex-1 text-right">
+              <span className="text-sm font-semibold">{a.activity_type}</span>
+              <span className="text-xs text-muted-foreground block">{a.duration} دقيقة</span>
+            </div>
+            <div className="text-left">
+              <SeverityBadge severity={a.intensity} />
+              <span className="text-xs text-muted-foreground block mt-1">{a.activity_date}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </MobileLayout>
+  );
+}
