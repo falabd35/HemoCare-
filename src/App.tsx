@@ -2,11 +2,89 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
+
+import AuthPage from "./pages/AuthPage";
+import PatientHome from "./pages/PatientHome";
+import RecordsPage from "./pages/RecordsPage";
+import ProfilePage from "./pages/ProfilePage";
+import ProfileEditPage from "./pages/ProfileEditPage";
+import AddDosePage from "./pages/AddDosePage";
+import DosesListPage from "./pages/DosesListPage";
+import AddBleedingPage from "./pages/AddBleedingPage";
+import BleedingListPage from "./pages/BleedingListPage";
+import AddSymptomPage from "./pages/AddSymptomPage";
+import SymptomsListPage from "./pages/SymptomsListPage";
+import AddActivityPage from "./pages/AddActivityPage";
+import ActivityListPage from "./pages/ActivityListPage";
+import EmergencyPage from "./pages/EmergencyPage";
+import FactorInfoPage from "./pages/FactorInfoPage";
+import HospitalsPage from "./pages/HospitalsPage";
+import ChatbotPage from "./pages/ChatbotPage";
+import DoctorDashboard from "./pages/DoctorDashboard";
+import DoctorPatientView from "./pages/DoctorPatientView";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+function AppRoutes() {
+  const { user, role, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-12 h-12 mx-auto mb-3 bg-accent/20 rounded-full flex items-center justify-center animate-pulse">
+            <span className="text-xl">🩸</span>
+          </div>
+          <p className="text-muted-foreground text-sm">جاري التحميل...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="*" element={<Navigate to="/auth" replace />} />
+      </Routes>
+    );
+  }
+
+  if (role === "doctor") {
+    return (
+      <Routes>
+        <Route path="/" element={<DoctorDashboard />} />
+        <Route path="/doctor/patient/:patientId" element={<DoctorPatientView />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
+
+  return (
+    <Routes>
+      <Route path="/" element={<PatientHome />} />
+      <Route path="/records" element={<RecordsPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/profile/edit" element={<ProfileEditPage />} />
+      <Route path="/doses" element={<DosesListPage />} />
+      <Route path="/doses/add" element={<AddDosePage />} />
+      <Route path="/bleeding" element={<BleedingListPage />} />
+      <Route path="/bleeding/add" element={<AddBleedingPage />} />
+      <Route path="/symptoms" element={<SymptomsListPage />} />
+      <Route path="/symptoms/add" element={<AddSymptomPage />} />
+      <Route path="/activity" element={<ActivityListPage />} />
+      <Route path="/activity/add" element={<AddActivityPage />} />
+      <Route path="/emergency" element={<EmergencyPage />} />
+      <Route path="/factor-info" element={<FactorInfoPage />} />
+      <Route path="/hospitals" element={<HospitalsPage />} />
+      <Route path="/chatbot" element={<ChatbotPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -14,11 +92,9 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
