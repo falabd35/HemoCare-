@@ -25,6 +25,7 @@ import EmergencyPage from "./pages/EmergencyPage";
 import FactorInfoPage from "./pages/FactorInfoPage";
 import HospitalsPage from "./pages/HospitalsPage";
 import ChatbotPage from "./pages/ChatbotPage";
+import WearablePage from "./pages/WearablePage";
 import DoctorDashboard from "./pages/DoctorDashboard";
 import DoctorPatientView from "./pages/DoctorPatientView";
 import NotFound from "./pages/NotFound";
@@ -93,6 +94,7 @@ function AppRoutes() {
         <Route path="/factor-info" element={<FactorInfoPage />} />
         <Route path="/hospitals" element={<HospitalsPage />} />
         <Route path="/chatbot" element={<ChatbotPage />} />
+        <Route path="/wearable" element={<WearablePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AnimatePresence>

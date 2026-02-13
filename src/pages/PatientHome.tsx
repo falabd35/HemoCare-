@@ -1,13 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import MobileLayout from "@/components/layout/MobileLayout";
-import { Syringe, Droplets, Activity, Stethoscope, MessageCircle, Building2, AlertTriangle, BookOpen } from "lucide-react";
+import { Syringe, Droplets, Activity, Stethoscope, MessageCircle, Building2, AlertTriangle, BookOpen, Watch } from "lucide-react";
 
 const features = [
   { icon: Syringe, label: "تسجيل الجرعات", path: "/doses/add", color: "text-accent" },
   { icon: Droplets, label: "تسجيل النزيف", path: "/bleeding/add", color: "text-destructive" },
   { icon: Activity, label: "الأعراض اليومية", path: "/symptoms/add", color: "text-accent" },
   { icon: Stethoscope, label: "النشاط البدني", path: "/activity/add", color: "text-accent" },
+  { icon: Watch, label: "الأجهزة القابلة للارتداء", path: "/wearable", color: "text-accent" },
   { icon: AlertTriangle, label: "معلومات الطوارئ", path: "/emergency", color: "text-destructive" },
   { icon: BookOpen, label: "معلومات الفاكتور", path: "/factor-info", color: "text-accent" },
   { icon: Building2, label: "المستشفيات", path: "/hospitals", color: "text-accent" },
