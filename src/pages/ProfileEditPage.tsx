@@ -46,8 +46,28 @@ export default function ProfileEditPage() {
     }
   }, [user]);
 
+  const validateForm = (): string | null => {
+    if (form.full_name.length > 200) return "الاسم يجب أن يكون أقل من 200 حرف";
+    if (form.full_name.trim().length === 0) return "الاسم مطلوب";
+    const age = form.age ? parseInt(form.age) : null;
+    if (age !== null && (age < 0 || age > 150)) return "العمر يجب أن يكون بين 0 و 150";
+    const weight = form.weight ? parseFloat(form.weight) : null;
+    if (weight !== null && (weight <= 0 || weight >= 500)) return "الوزن يجب أن يكون بين 0 و 500";
+    const phoneFields = [form.phone, form.assigned_doctor_phone, form.emergency_contact_phone, form.nearest_hospital_phone];
+    for (const p of phoneFields) {
+      if (p && p.length > 20) return "رقم الهاتف يجب أن يكون أقل من 20 حرف";
+    }
+    const nameFields = [form.assigned_doctor_name, form.emergency_contact_name, form.nearest_hospital_name];
+    for (const n of nameFields) {
+      if (n && n.length > 200) return "الاسم يجب أن يكون أقل من 200 حرف";
+    }
+    return null;
+  };
+
   const handleSave = async () => {
     if (!user) return;
+    const validationError = validateForm();
+    if (validationError) { toast.error(validationError); return; }
     setLoading(true);
     const { error } = await supabase.from("profiles").update({
       ...form,
@@ -55,7 +75,7 @@ export default function ProfileEditPage() {
       weight: form.weight ? parseFloat(form.weight) : null,
     }).eq("user_id", user.id);
     setLoading(false);
-    if (error) toast.error("حدث خطأ");
+    if (error) toast.error("حدث خطأ في حفظ البيانات");
     else { toast.success("تم الحفظ بنجاح"); navigate("/profile"); }
   };
 
