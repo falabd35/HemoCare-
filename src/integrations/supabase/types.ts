@@ -231,6 +231,8 @@ export type Database = {
           phone: string | null
           updated_at: string
           user_id: string
+          verification_doc_url: string | null
+          verification_status: string | null
           weight: number | null
         }
         Insert: {
@@ -254,6 +256,8 @@ export type Database = {
           phone?: string | null
           updated_at?: string
           user_id: string
+          verification_doc_url?: string | null
+          verification_status?: string | null
           weight?: number | null
         }
         Update: {
@@ -277,6 +281,8 @@ export type Database = {
           phone?: string | null
           updated_at?: string
           user_id?: string
+          verification_doc_url?: string | null
+          verification_status?: string | null
           weight?: number | null
         }
         Relationships: []
