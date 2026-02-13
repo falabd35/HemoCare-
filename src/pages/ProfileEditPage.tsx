@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import MobileLayout from "@/components/layout/MobileLayout";
@@ -79,29 +79,29 @@ export default function ProfileEditPage() {
     else { toast.success("تم الحفظ بنجاح"); navigate("/profile"); }
   };
 
-  const Field = ({ label, field, type = "text", placeholder = "" }: { label: string; field: string; type?: string; placeholder?: string }) => (
-    <div>
-      <label className="block text-sm font-medium mb-1">{label}</label>
-      <input
-        type={type}
-        value={(form as any)[field]}
-        onChange={(e) => setForm({ ...form, [field]: e.target.value })}
-        className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm"
-        placeholder={placeholder}
-      />
-    </div>
-  );
+  const handleFieldChange = useCallback((field: string, value: string) => {
+    setForm(prev => ({ ...prev, [field]: value }));
+  }, []);
 
   return (
     <MobileLayout showNav={false}>
       <PageHeader title="تعديل البيانات الشخصية" />
       <div className="px-4 py-6 space-y-4">
-        <Field label="الاسم الكامل" field="full_name" />
-        <Field label="العمر" field="age" type="number" />
-        <Field label="الوزن (كجم)" field="weight" type="number" />
+        <div>
+          <label className="block text-sm font-medium mb-1">الاسم الكامل</label>
+          <input type="text" value={form.full_name} onChange={e => handleFieldChange("full_name", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">العمر</label>
+          <input type="number" value={form.age} onChange={e => handleFieldChange("age", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">الوزن (كجم)</label>
+          <input type="number" value={form.weight} onChange={e => handleFieldChange("weight", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
         <div>
           <label className="block text-sm font-medium mb-1">فصيلة الدم</label>
-          <select value={form.blood_type} onChange={(e) => setForm({ ...form, blood_type: e.target.value })}
+          <select value={form.blood_type} onChange={(e) => handleFieldChange("blood_type", e.target.value)}
             className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm">
             <option value="">اختر</option>
             {["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(t => <option key={t} value={t}>{t}</option>)}
@@ -109,7 +109,7 @@ export default function ProfileEditPage() {
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">نوع الهيموفيليا</label>
-          <select value={form.hemophilia_type} onChange={(e) => setForm({ ...form, hemophilia_type: e.target.value })}
+          <select value={form.hemophilia_type} onChange={(e) => handleFieldChange("hemophilia_type", e.target.value)}
             className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm">
             <option value="">اختر</option>
             <option value="A">هيموفيليا A</option>
@@ -118,7 +118,7 @@ export default function ProfileEditPage() {
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">شدة المرض</label>
-          <select value={form.hemophilia_severity} onChange={(e) => setForm({ ...form, hemophilia_severity: e.target.value })}
+          <select value={form.hemophilia_severity} onChange={(e) => handleFieldChange("hemophilia_severity", e.target.value)}
             className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm">
             <option value="">اختر</option>
             <option value="خفيفة">خفيفة</option>
@@ -126,19 +126,49 @@ export default function ProfileEditPage() {
             <option value="شديدة">شديدة</option>
           </select>
         </div>
-        <Field label="رقم الهاتف" field="phone" type="tel" />
+        <div>
+          <label className="block text-sm font-medium mb-1">رقم الهاتف</label>
+          <input type="tel" value={form.phone} onChange={e => handleFieldChange("phone", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
         <h3 className="text-base font-bold pt-2">الطبيب المعالج</h3>
-        <Field label="اسم الطبيب" field="assigned_doctor_name" />
-        <Field label="التخصص" field="assigned_doctor_specialty" />
-        <Field label="رقم هاتف الطبيب" field="assigned_doctor_phone" type="tel" />
+        <div>
+          <label className="block text-sm font-medium mb-1">اسم الطبيب</label>
+          <input type="text" value={form.assigned_doctor_name} onChange={e => handleFieldChange("assigned_doctor_name", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">التخصص</label>
+          <input type="text" value={form.assigned_doctor_specialty} onChange={e => handleFieldChange("assigned_doctor_specialty", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">رقم هاتف الطبيب</label>
+          <input type="tel" value={form.assigned_doctor_phone} onChange={e => handleFieldChange("assigned_doctor_phone", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
         <h3 className="text-base font-bold pt-2">جهة اتصال الطوارئ</h3>
-        <Field label="الاسم" field="emergency_contact_name" />
-        <Field label="رقم الهاتف" field="emergency_contact_phone" type="tel" />
-        <Field label="صلة القرابة" field="emergency_contact_relation" />
+        <div>
+          <label className="block text-sm font-medium mb-1">الاسم</label>
+          <input type="text" value={form.emergency_contact_name} onChange={e => handleFieldChange("emergency_contact_name", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">رقم الهاتف</label>
+          <input type="tel" value={form.emergency_contact_phone} onChange={e => handleFieldChange("emergency_contact_phone", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">صلة القرابة</label>
+          <input type="text" value={form.emergency_contact_relation} onChange={e => handleFieldChange("emergency_contact_relation", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
         <h3 className="text-base font-bold pt-2">أقرب مستشفى</h3>
-        <Field label="اسم المستشفى" field="nearest_hospital_name" />
-        <Field label="العنوان" field="nearest_hospital_address" />
-        <Field label="رقم الهاتف" field="nearest_hospital_phone" type="tel" />
+        <div>
+          <label className="block text-sm font-medium mb-1">اسم المستشفى</label>
+          <input type="text" value={form.nearest_hospital_name} onChange={e => handleFieldChange("nearest_hospital_name", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">العنوان</label>
+          <input type="text" value={form.nearest_hospital_address} onChange={e => handleFieldChange("nearest_hospital_address", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">رقم الهاتف</label>
+          <input type="tel" value={form.nearest_hospital_phone} onChange={e => handleFieldChange("nearest_hospital_phone", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
+        </div>
 
         <button onClick={handleSave} disabled={loading}
           className="w-full py-3 bg-accent text-accent-foreground rounded-lg font-semibold text-sm disabled:opacity-50 mt-4">
