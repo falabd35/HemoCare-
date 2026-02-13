@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 
 import AuthPage from "./pages/AuthPage";
+import OnboardingPage from "./pages/OnboardingPage";
 import PatientHome from "./pages/PatientHome";
 import RecordsPage from "./pages/RecordsPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -45,10 +46,12 @@ function AppRoutes() {
   }
 
   if (!user) {
+    const hasOnboarded = localStorage.getItem("hemocare_onboarded") === "true";
     return (
       <Routes>
+        <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/auth" element={<AuthPage />} />
-        <Route path="*" element={<Navigate to="/auth" replace />} />
+        <Route path="*" element={<Navigate to={hasOnboarded ? "/auth" : "/onboarding"} replace />} />
       </Routes>
     );
   }
