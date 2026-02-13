@@ -2,8 +2,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import PageTransition from "@/components/layout/PageTransition";
 
 import AuthPage from "./pages/AuthPage";
 import OnboardingPage from "./pages/OnboardingPage";
@@ -32,6 +34,8 @@ const queryClient = new QueryClient();
 function AppRoutes() {
   const { user, role, loading } = useAuth();
 
+  const location = useLocation();
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -48,44 +52,50 @@ function AppRoutes() {
   if (!user) {
     const hasOnboarded = localStorage.getItem("hemocare_onboarded") === "true";
     return (
-      <Routes>
-        <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
-        <Route path="*" element={<Navigate to={hasOnboarded ? "/auth" : "/onboarding"} replace />} />
-      </Routes>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="*" element={<Navigate to={hasOnboarded ? "/auth" : "/onboarding"} replace />} />
+        </Routes>
+      </AnimatePresence>
     );
   }
 
   if (role === "doctor") {
     return (
-      <Routes>
-        <Route path="/" element={<DoctorDashboard />} />
-        <Route path="/doctor/patient/:patientId" element={<DoctorPatientView />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<DoctorDashboard />} />
+          <Route path="/doctor/patient/:patientId" element={<DoctorPatientView />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AnimatePresence>
     );
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<PatientHome />} />
-      <Route path="/records" element={<RecordsPage />} />
-      <Route path="/profile" element={<ProfilePage />} />
-      <Route path="/profile/edit" element={<ProfileEditPage />} />
-      <Route path="/doses" element={<DosesListPage />} />
-      <Route path="/doses/add" element={<AddDosePage />} />
-      <Route path="/bleeding" element={<BleedingListPage />} />
-      <Route path="/bleeding/add" element={<AddBleedingPage />} />
-      <Route path="/symptoms" element={<SymptomsListPage />} />
-      <Route path="/symptoms/add" element={<AddSymptomPage />} />
-      <Route path="/activity" element={<ActivityListPage />} />
-      <Route path="/activity/add" element={<AddActivityPage />} />
-      <Route path="/emergency" element={<EmergencyPage />} />
-      <Route path="/factor-info" element={<FactorInfoPage />} />
-      <Route path="/hospitals" element={<HospitalsPage />} />
-      <Route path="/chatbot" element={<ChatbotPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<PatientHome />} />
+        <Route path="/records" element={<RecordsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/edit" element={<ProfileEditPage />} />
+        <Route path="/doses" element={<DosesListPage />} />
+        <Route path="/doses/add" element={<AddDosePage />} />
+        <Route path="/bleeding" element={<BleedingListPage />} />
+        <Route path="/bleeding/add" element={<AddBleedingPage />} />
+        <Route path="/symptoms" element={<SymptomsListPage />} />
+        <Route path="/symptoms/add" element={<AddSymptomPage />} />
+        <Route path="/activity" element={<ActivityListPage />} />
+        <Route path="/activity/add" element={<AddActivityPage />} />
+        <Route path="/emergency" element={<EmergencyPage />} />
+        <Route path="/factor-info" element={<FactorInfoPage />} />
+        <Route path="/hospitals" element={<HospitalsPage />} />
+        <Route path="/chatbot" element={<ChatbotPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AnimatePresence>
   );
 }
 
