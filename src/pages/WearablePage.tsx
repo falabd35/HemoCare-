@@ -1,0 +1,184 @@
+import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useBLE, BLEDevice } from "@/hooks/useBLE";
+import { supabase } from "@/integrations/supabase/client";
+import MobileLayout from "@/components/layout/MobileLayout";
+import PageHeader from "@/components/layout/PageHeader";
+import { Bluetooth, BluetoothSearching, Heart, Droplets, Activity, Save, Loader2, Wifi, WifiOff } from "lucide-react";
+import { toast } from "sonner";
+
+export default function WearablePage() {
+  const { user } = useAuth();
+  const { status, devices, connectedDevice, signals, error, scan, stopScan, connectDevice, disconnect } = useBLE();
+  const [saving, setSaving] = useState(false);
+
+  const hasAnyReading = signals.heartRate || signals.spo2 || signals.systolicBp;
+
+  const saveReadings = async () => {
+    if (!user || !hasAnyReading) return;
+    setSaving(true);
+    try {
+      const { error: err } = await supabase.from("biosignal_readings" as any).insert({
+        user_id: user.id,
+        device_name: connectedDevice?.name || "غير معروف",
+        heart_rate: signals.heartRate,
+        spo2: signals.spo2,
+        systolic_bp: signals.systolicBp,
+        diastolic_bp: signals.diastolicBp,
+        auto_logged: true,
+      } as any);
+      if (err) throw err;
+      toast.success("تم حفظ القراءات بنجاح");
+    } catch (e: any) {
+      toast.error("فشل حفظ القراءات");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const statusLabel: Record<string, string> = {
+    idle: "غير متصل",
+    scanning: "جاري البحث...",
+    connecting: "جاري الاتصال...",
+    connected: "متصل",
+    error: "خطأ",
+  };
+
+  return (
+    <MobileLayout showNav={false}>
+      <PageHeader title="الأجهزة القابلة للارتداء" />
+      <div className="px-4 py-4 space-y-4">
+
+        {/* Status Card */}
+        <div className="bg-card rounded-xl p-4 border border-border">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              {status === "connected" ? (
+                <Wifi size={20} className="text-accent" />
+              ) : (
+                <WifiOff size={20} className="text-muted-foreground" />
+              )}
+              <span className="font-semibold text-sm">{statusLabel[status]}</span>
+            </div>
+            {connectedDevice && (
+              <span className="text-xs text-muted-foreground">{connectedDevice.name}</span>
+            )}
+          </div>
+
+          {error && (
+            <p className="text-xs text-destructive mb-3 bg-destructive/10 rounded-lg p-2">{error}</p>
+          )}
+
+          <div className="flex gap-2">
+            {status === "connected" ? (
+              <button
+                onClick={disconnect}
+                className="flex-1 py-2.5 bg-destructive/10 text-destructive rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+              >
+                <WifiOff size={16} /> قطع الاتصال
+              </button>
+            ) : (
+              <button
+                onClick={status === "scanning" ? stopScan : scan}
+                disabled={status === "connecting"}
+                className="flex-1 py-2.5 bg-accent text-accent-foreground rounded-xl text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {status === "scanning" ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" /> إيقاف البحث
+                  </>
+                ) : (
+                  <>
+                    <BluetoothSearching size={16} /> بحث عن الأجهزة
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Found Devices List */}
+        {devices.length > 0 && status !== "connected" && (
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-foreground">الأجهزة المتاحة</h3>
+            {devices.map((device: BLEDevice) => (
+              <button
+                key={device.deviceId}
+                onClick={() => connectDevice(device)}
+                disabled={status === "connecting"}
+                className="w-full bg-card rounded-xl p-3 border border-border flex items-center justify-between disabled:opacity-50"
+              >
+                <span className="text-accent text-sm">اتصال</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium">{device.name}</span>
+                  <Bluetooth size={16} className="text-accent" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Live Readings */}
+        {status === "connected" && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">القراءات الحية</h3>
+
+            <div className="grid grid-cols-2 gap-3">
+              {/* Heart Rate */}
+              <div className="bg-card rounded-xl p-4 border border-border text-center">
+                <Heart size={24} className="mx-auto mb-2 text-destructive" />
+                <p className="text-2xl font-bold text-foreground">
+                  {signals.heartRate ?? "--"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">نبضة/دقيقة</p>
+              </div>
+
+              {/* SpO2 */}
+              <div className="bg-card rounded-xl p-4 border border-border text-center">
+                <Droplets size={24} className="mx-auto mb-2 text-accent" />
+                <p className="text-2xl font-bold text-foreground">
+                  {signals.spo2 ? `${signals.spo2}%` : "--"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">SpO2</p>
+              </div>
+
+              {/* Blood Pressure */}
+              <div className="bg-card rounded-xl p-4 border border-border text-center col-span-2">
+                <Activity size={24} className="mx-auto mb-2 text-primary" />
+                <p className="text-2xl font-bold text-foreground">
+                  {signals.systolicBp && signals.diastolicBp
+                    ? `${signals.systolicBp}/${signals.diastolicBp}`
+                    : "--/--"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">ضغط الدم (mmHg)</p>
+              </div>
+            </div>
+
+            {/* Save Button */}
+            <button
+              onClick={saveReadings}
+              disabled={saving || !hasAnyReading}
+              className="w-full py-3 bg-accent text-accent-foreground rounded-xl font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {saving ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <Save size={18} />
+              )}
+              حفظ القراءات في السجل
+            </button>
+          </div>
+        )}
+
+        {/* Info */}
+        <div className="bg-secondary/50 rounded-xl p-4">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            يدعم التطبيق أجهزة BLE القياسية التي تتبع بروتوكول GATT لقياس النبض وSpO2 وضغط الدم.
+            للاستخدام الكامل، يرجى تشغيل التطبيق على الهاتف عبر Capacitor.
+            في المتصفح يعمل وضع المحاكاة لعرض الواجهة.
+          </p>
+        </div>
+      </div>
+    </MobileLayout>
+  );
+}

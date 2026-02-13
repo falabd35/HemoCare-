@@ -47,6 +47,48 @@ export type Database = {
         }
         Relationships: []
       }
+      biosignal_readings: {
+        Row: {
+          auto_logged: boolean | null
+          created_at: string
+          device_name: string | null
+          diastolic_bp: number | null
+          heart_rate: number | null
+          id: string
+          notes: string | null
+          reading_time: string
+          spo2: number | null
+          systolic_bp: number | null
+          user_id: string
+        }
+        Insert: {
+          auto_logged?: boolean | null
+          created_at?: string
+          device_name?: string | null
+          diastolic_bp?: number | null
+          heart_rate?: number | null
+          id?: string
+          notes?: string | null
+          reading_time?: string
+          spo2?: number | null
+          systolic_bp?: number | null
+          user_id: string
+        }
+        Update: {
+          auto_logged?: boolean | null
+          created_at?: string
+          device_name?: string | null
+          diastolic_bp?: number | null
+          heart_rate?: number | null
+          id?: string
+          notes?: string | null
+          reading_time?: string
+          spo2?: number | null
+          systolic_bp?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       bleeding_logs: {
         Row: {
           bleeding_date: string
