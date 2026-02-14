@@ -24,7 +24,13 @@ type BLEStatus = "idle" | "scanning" | "connecting" | "connected" | "error";
 
 let BleClient: any = null;
 
+function isNative() {
+  return typeof (window as any)?.Capacitor !== "undefined" &&
+    (window as any)?.Capacitor?.isNativePlatform?.() === true;
+}
+
 async function getBleClient() {
+  if (!isNative()) return null;
   if (BleClient) return BleClient;
   try {
     const mod = await import("@capacitor-community/bluetooth-le");
