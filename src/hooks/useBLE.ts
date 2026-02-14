@@ -76,12 +76,23 @@ export function useBLE() {
 
     const client = await getBleClient();
     if (!client) {
-      // Simulation mode for web preview
-      setDevices([
-        { deviceId: "sim-001", name: "Smart Band Pro (محاكاة)" },
-        { deviceId: "sim-002", name: "Health Watch X1 (محاكاة)" },
-      ]);
-      setStatus("idle");
+      // Simulation mode for web preview — stagger device discovery
+      const simDevices: BLEDevice[] = [
+        { deviceId: "sim-001", name: "Mi Band 8 Pro" },
+        { deviceId: "sim-002", name: "Galaxy Watch 6" },
+        { deviceId: "sim-003", name: "Pulse Oximeter X1" },
+      ];
+      let i = 0;
+      const discoveryInterval = setInterval(() => {
+        if (i < simDevices.length) {
+          setDevices((prev) => [...prev, simDevices[i]]);
+          i++;
+        } else {
+          clearInterval(discoveryInterval);
+          setStatus("idle");
+        }
+      }, 800);
+      (window as any).__bleScanInterval = discoveryInterval;
       return;
     }
 
@@ -117,6 +128,10 @@ export function useBLE() {
 
   const stopScan = useCallback(async () => {
     if (scanTimeoutRef.current) clearTimeout(scanTimeoutRef.current);
+    if ((window as any).__bleScanInterval) {
+      clearInterval((window as any).__bleScanInterval);
+      delete (window as any).__bleScanInterval;
+    }
     const client = await getBleClient();
     if (client) {
       try { await client.stopLEScan(); } catch {}
@@ -130,22 +145,42 @@ export function useBLE() {
 
     const client = await getBleClient();
 
-    // Simulation mode
+    // Simulation mode — realistic gradual changes
     if (!client || device.deviceId.startsWith("sim-")) {
+      // Simulate connection delay
+      await new Promise((r) => setTimeout(r, 1500));
       setConnectedDevice(device);
       setStatus("connected");
-      // Generate simulated readings
+
+      // Base values with small drift for realism
+      const base = { hr: 72, spo2: 97, sys: 120, dia: 78 };
+      let step = 0;
+
       const simulateReading = () => {
-        setSignals({
-          heartRate: 60 + Math.floor(Math.random() * 40),
-          spo2: 94 + Math.floor(Math.random() * 6),
-          systolicBp: 110 + Math.floor(Math.random() * 30),
-          diastolicBp: 65 + Math.floor(Math.random() * 20),
-        });
+        step++;
+        // Gradual drift with occasional spikes
+        const drift = (range: number) => Math.round((Math.random() - 0.5) * range);
+        const spike = step % 12 === 0; // occasional abnormal reading
+
+        const hr = spike
+          ? base.hr + 45 + drift(10) // tachycardia spike
+          : Math.max(50, Math.min(110, base.hr + drift(8)));
+        const spo2 = spike
+          ? 88 + drift(2) // low SpO2 spike
+          : Math.max(93, Math.min(100, base.spo2 + drift(2)));
+        const sys = Math.max(95, Math.min(155, base.sys + drift(10)));
+        const dia = Math.max(60, Math.min(95, base.dia + drift(6)));
+
+        // Update base slowly toward current for natural drift
+        base.hr += Math.round((hr - base.hr) * 0.1);
+        base.spo2 += Math.round((spo2 - base.spo2) * 0.1);
+        base.sys += Math.round((sys - base.sys) * 0.1);
+        base.dia += Math.round((dia - base.dia) * 0.1);
+
+        setSignals({ heartRate: hr, spo2, systolicBp: sys, diastolicBp: dia });
       };
+
       simulateReading();
-      const interval = setInterval(simulateReading, 5000);
-      (window as any).__bleSimInterval = interval;
       return;
     }
 
