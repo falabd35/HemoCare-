@@ -90,13 +90,14 @@ export function useBLE() {
       ];
       let i = 0;
       const discoveryInterval = setInterval(() => {
-        if (i < simDevices.length) {
-          setDevices((prev) => [...prev, simDevices[i]]);
-          i++;
-        } else {
+        if (i >= simDevices.length) {
           clearInterval(discoveryInterval);
           setStatus("idle");
+          return;
         }
+        const device = simDevices[i];
+        i++;
+        setDevices((prev) => [...prev, device]);
       }, 800);
       (window as any).__bleScanInterval = discoveryInterval;
       return;
