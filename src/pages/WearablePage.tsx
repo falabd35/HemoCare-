@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useBLE, BLEDevice } from "@/hooks/useBLE";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,10 +11,12 @@ export default function WearablePage() {
   const { user } = useAuth();
   const { status, devices, connectedDevice, signals, error, scan, stopScan, connectDevice, disconnect } = useBLE();
   const [saving, setSaving] = useState(false);
+  const [autoSave, setAutoSave] = useState(true);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const hasAnyReading = signals.heartRate || signals.spo2 || signals.systolicBp;
 
-  const saveReadings = async () => {
+  const saveReadings = useCallback(async () => {
     if (!user || !hasAnyReading) return;
     setSaving(true);
     try {
@@ -28,13 +30,25 @@ export default function WearablePage() {
         auto_logged: true,
       } as any);
       if (err) throw err;
-      toast.success("تم حفظ القراءات بنجاح");
+      toast.success("تم حفظ القراءات تلقائياً");
     } catch (e: any) {
       toast.error("فشل حفظ القراءات");
     } finally {
       setSaving(false);
     }
-  };
+  }, [user, signals, connectedDevice, hasAnyReading]);
+
+  // Auto-save every 60 seconds when connected
+  useEffect(() => {
+    if (status === "connected" && autoSave && hasAnyReading) {
+      intervalRef.current = setInterval(() => {
+        saveReadings();
+      }, 60_000);
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [status, autoSave, hasAnyReading, saveReadings]);
 
   const statusLabel: Record<string, string> = {
     idle: "غير متصل",
@@ -154,6 +168,17 @@ export default function WearablePage() {
               </div>
             </div>
 
+            {/* Auto-save toggle */}
+            <div className="flex items-center justify-between bg-card rounded-xl p-3 border border-border">
+              <span className="text-sm font-medium text-foreground">حفظ تلقائي كل دقيقة</span>
+              <button
+                onClick={() => setAutoSave(!autoSave)}
+                className={`w-11 h-6 rounded-full transition-colors ${autoSave ? "bg-accent" : "bg-muted"} relative`}
+              >
+                <span className={`block w-4 h-4 bg-white rounded-full absolute top-1 transition-transform ${autoSave ? "right-1" : "right-6"}`} />
+              </button>
+            </div>
+
             {/* Save Button */}
             <button
               onClick={saveReadings}
@@ -165,7 +190,7 @@ export default function WearablePage() {
               ) : (
                 <Save size={18} />
               )}
-              حفظ القراءات في السجل
+              حفظ يدوي
             </button>
           </div>
         )}
@@ -174,8 +199,7 @@ export default function WearablePage() {
         <div className="bg-secondary/50 rounded-xl p-4">
           <p className="text-xs text-muted-foreground leading-relaxed">
             يدعم التطبيق أجهزة BLE القياسية التي تتبع بروتوكول GATT لقياس النبض وSpO2 وضغط الدم.
-            للاستخدام الكامل، يرجى تشغيل التطبيق على الهاتف عبر Capacitor.
-            في المتصفح يعمل وضع المحاكاة لعرض الواجهة.
+            عند تفعيل الحفظ التلقائي، يتم تسجيل القراءات كل دقيقة تلقائياً.
           </p>
         </div>
       </div>
