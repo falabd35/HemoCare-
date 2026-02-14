@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import MobileLayout from "@/components/layout/MobileLayout";
+import BiosignalChart from "@/components/BiosignalChart";
 import { Syringe, Droplets, Activity, Stethoscope, MessageCircle, Building2, AlertTriangle, BookOpen, Watch } from "lucide-react";
 
 const features = [
@@ -26,7 +27,8 @@ export default function PatientHome() {
         <p className="text-sm opacity-80 mt-1">تابع صحتك بسهولة</p>
       </div>
 
-      <div className="px-4 py-6">
+      <div className="px-4 py-6 space-y-4">
+        <BiosignalChart />
         <div className="grid grid-cols-2 gap-3">
           {features.map((f) => {
             const Icon = f.icon;
