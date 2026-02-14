@@ -4,8 +4,28 @@ import { useBLE, BLEDevice } from "@/hooks/useBLE";
 import { supabase } from "@/integrations/supabase/client";
 import MobileLayout from "@/components/layout/MobileLayout";
 import PageHeader from "@/components/layout/PageHeader";
-import { Bluetooth, BluetoothSearching, Heart, Droplets, Activity, Save, Loader2, Wifi, WifiOff } from "lucide-react";
+import { Bluetooth, BluetoothSearching, Heart, Droplets, Activity, Save, Loader2, Wifi, WifiOff, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+
+const NORMAL_RANGES = {
+  heartRate: { min: 50, max: 120, label: "النبض" },
+  spo2: { min: 92, max: 100, label: "SpO2" },
+  systolicBp: { min: 90, max: 140, label: "الضغط الانقباضي" },
+  diastolicBp: { min: 60, max: 90, label: "الضغط الانبساطي" },
+};
+
+function getAlerts(signals: { heartRate?: number | null; spo2?: number | null; systolicBp?: number | null; diastolicBp?: number | null }) {
+  const alerts: string[] = [];
+  if (signals.heartRate && (signals.heartRate < NORMAL_RANGES.heartRate.min || signals.heartRate > NORMAL_RANGES.heartRate.max))
+    alerts.push(`${NORMAL_RANGES.heartRate.label}: ${signals.heartRate} (الطبيعي ${NORMAL_RANGES.heartRate.min}-${NORMAL_RANGES.heartRate.max})`);
+  if (signals.spo2 && signals.spo2 < NORMAL_RANGES.spo2.min)
+    alerts.push(`${NORMAL_RANGES.spo2.label}: ${signals.spo2}% (الطبيعي ≥${NORMAL_RANGES.spo2.min}%)`);
+  if (signals.systolicBp && (signals.systolicBp < NORMAL_RANGES.systolicBp.min || signals.systolicBp > NORMAL_RANGES.systolicBp.max))
+    alerts.push(`${NORMAL_RANGES.systolicBp.label}: ${signals.systolicBp} (الطبيعي ${NORMAL_RANGES.systolicBp.min}-${NORMAL_RANGES.systolicBp.max})`);
+  if (signals.diastolicBp && (signals.diastolicBp < NORMAL_RANGES.diastolicBp.min || signals.diastolicBp > NORMAL_RANGES.diastolicBp.max))
+    alerts.push(`${NORMAL_RANGES.diastolicBp.label}: ${signals.diastolicBp} (الطبيعي ${NORMAL_RANGES.diastolicBp.min}-${NORMAL_RANGES.diastolicBp.max})`);
+  return alerts;
+}
 
 export default function WearablePage() {
   const { user } = useAuth();
@@ -49,6 +69,16 @@ export default function WearablePage() {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [status, autoSave, hasAnyReading, saveReadings]);
+
+  // Alert on abnormal readings
+  const alerts = status === "connected" ? getAlerts(signals) : [];
+  const prevAlertCountRef = useRef(0);
+  useEffect(() => {
+    if (alerts.length > 0 && alerts.length !== prevAlertCountRef.current) {
+      toast.warning("⚠️ قراءات خارج النطاق الطبيعي!", { duration: 5000 });
+    }
+    prevAlertCountRef.current = alerts.length;
+  }, [alerts.length]);
 
   const statusLabel: Record<string, string> = {
     idle: "غير متصل",
@@ -136,6 +166,19 @@ export default function WearablePage() {
         {status === "connected" && (
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground">القراءات الحية</h3>
+
+            {/* Abnormal readings alert */}
+            {alerts.length > 0 && (
+              <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-3 space-y-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <AlertTriangle size={16} className="text-destructive" />
+                  <span className="text-sm font-semibold text-destructive">تنبيه: قراءات غير طبيعية</span>
+                </div>
+                {alerts.map((a, i) => (
+                  <p key={i} className="text-xs text-destructive/80 pr-6">• {a}</p>
+                ))}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               {/* Heart Rate */}
