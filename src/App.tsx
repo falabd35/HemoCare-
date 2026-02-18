@@ -34,6 +34,7 @@ import DoctorProfilePage from "./pages/DoctorProfilePage";
 import DoctorPatientDetailPage from "./pages/DoctorPatientDetailPage";
 import DoctorAppointmentsPage from "./pages/DoctorAppointmentsPage";
 import DoctorAddAppointmentPage from "./pages/DoctorAddAppointmentPage";
+import DoctorAddPatientPage from "./pages/DoctorAddPatientPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -80,6 +81,7 @@ function AppRoutes() {
           <Route path="/doctor/patient/:patientId" element={<DoctorPatientDetailPage />} />
           <Route path="/doctor/appointments" element={<DoctorAppointmentsPage />} />
           <Route path="/doctor/appointments/add" element={<DoctorAddAppointmentPage />} />
+          <Route path="/doctor/patients/add" element={<DoctorAddPatientPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>

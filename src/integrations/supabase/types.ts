@@ -262,6 +262,7 @@ export type Database = {
       }
       patient_doctor: {
         Row: {
+          case_status: string
           created_at: string
           doctor_id: string
           id: string
@@ -269,6 +270,7 @@ export type Database = {
           patient_id: string
         }
         Insert: {
+          case_status?: string
           created_at?: string
           doctor_id: string
           id?: string
@@ -276,6 +278,7 @@ export type Database = {
           patient_id: string
         }
         Update: {
+          case_status?: string
           created_at?: string
           doctor_id?: string
           id?: string

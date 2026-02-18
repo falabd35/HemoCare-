@@ -14,7 +14,7 @@ export default function DoctorActivePatientsPage() {
     if (!user) return;
     supabase
       .from("patient_doctor")
-      .select("patient_id, is_active")
+      .select("patient_id, is_active, case_status")
       .eq("doctor_id", user.id)
       .eq("is_active", true)
       .then(async ({ data: assignments }) => {
@@ -24,7 +24,11 @@ export default function DoctorActivePatientsPage() {
             .from("profiles")
             .select("*")
             .in("user_id", ids);
-          setPatients(profiles || []);
+          const enriched = (profiles || []).map((p) => ({
+            ...p,
+            case_status: assignments.find((a) => a.patient_id === p.user_id)?.case_status || "نشط",
+          }));
+          setPatients(enriched);
         }
         setLoading(false);
       });
