@@ -47,6 +47,39 @@ export type Database = {
         }
         Relationships: []
       }
+      appointments: {
+        Row: {
+          appointment_date: string
+          appointment_time: string | null
+          created_at: string
+          doctor_id: string
+          id: string
+          notes: string | null
+          patient_id: string
+          status: string
+        }
+        Insert: {
+          appointment_date: string
+          appointment_time?: string | null
+          created_at?: string
+          doctor_id: string
+          id?: string
+          notes?: string | null
+          patient_id: string
+          status?: string
+        }
+        Update: {
+          appointment_date?: string
+          appointment_time?: string | null
+          created_at?: string
+          doctor_id?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       biosignal_readings: {
         Row: {
           auto_logged: boolean | null
@@ -267,15 +300,19 @@ export type Database = {
           hemophilia_severity: string | null
           hemophilia_type: string | null
           id: string
+          license_number: string | null
           nearest_hospital_address: string | null
           nearest_hospital_name: string | null
           nearest_hospital_phone: string | null
           phone: string | null
+          specialty: string | null
           updated_at: string
           user_id: string
           verification_doc_url: string | null
           verification_status: string | null
           weight: number | null
+          workplace: string | null
+          years_experience: number | null
         }
         Insert: {
           age?: number | null
@@ -292,15 +329,19 @@ export type Database = {
           hemophilia_severity?: string | null
           hemophilia_type?: string | null
           id?: string
+          license_number?: string | null
           nearest_hospital_address?: string | null
           nearest_hospital_name?: string | null
           nearest_hospital_phone?: string | null
           phone?: string | null
+          specialty?: string | null
           updated_at?: string
           user_id: string
           verification_doc_url?: string | null
           verification_status?: string | null
           weight?: number | null
+          workplace?: string | null
+          years_experience?: number | null
         }
         Update: {
           age?: number | null
@@ -317,15 +358,19 @@ export type Database = {
           hemophilia_severity?: string | null
           hemophilia_type?: string | null
           id?: string
+          license_number?: string | null
           nearest_hospital_address?: string | null
           nearest_hospital_name?: string | null
           nearest_hospital_phone?: string | null
           phone?: string | null
+          specialty?: string | null
           updated_at?: string
           user_id?: string
           verification_doc_url?: string | null
           verification_status?: string | null
           weight?: number | null
+          workplace?: string | null
+          years_experience?: number | null
         }
         Relationships: []
       }
