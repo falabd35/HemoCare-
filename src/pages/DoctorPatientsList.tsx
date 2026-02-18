@@ -5,34 +5,55 @@ import DoctorLayout from "@/components/layout/DoctorLayout";
 import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 
+const STATUS_OPTIONS = ["مستقر", "متابعة", "حرج", "نشط"];
+
 export default function DoctorPatientsList() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [patients, setPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const fetchPatients = async () => {
     if (!user) return;
-    supabase
+    const { data: assignments } = await supabase
       .from("patient_doctor")
-      .select("patient_id, is_active")
-      .eq("doctor_id", user.id)
-      .then(async ({ data: assignments }) => {
-        if (assignments && assignments.length > 0) {
-          const ids = assignments.map((a) => a.patient_id);
-          const { data: profiles } = await supabase
-            .from("profiles")
-            .select("*")
-            .in("user_id", ids);
-          const enriched = (profiles || []).map((p) => ({
-            ...p,
-            is_active: assignments.find((a) => a.patient_id === p.user_id)?.is_active,
-          }));
-          setPatients(enriched);
-        }
-        setLoading(false);
-      });
+      .select("patient_id, is_active, case_status, id")
+      .eq("doctor_id", user.id);
+
+    if (assignments && assignments.length > 0) {
+      const ids = assignments.map((a) => a.patient_id);
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("*")
+        .in("user_id", ids);
+      const enriched = (profiles || []).map((p) => ({
+        ...p,
+        assignment_id: assignments.find((a) => a.patient_id === p.user_id)?.id,
+        case_status: assignments.find((a) => a.patient_id === p.user_id)?.case_status || "مستقر",
+        is_active: assignments.find((a) => a.patient_id === p.user_id)?.is_active,
+      }));
+      setPatients(enriched);
+    } else {
+      setPatients([]);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchPatients();
   }, [user]);
+
+  const updateStatus = async (assignmentId: string, newStatus: string) => {
+    await supabase
+      .from("patient_doctor")
+      .update({ case_status: newStatus })
+      .eq("id", assignmentId);
+    setPatients((prev) =>
+      prev.map((p) =>
+        p.assignment_id === assignmentId ? { ...p, case_status: newStatus } : p
+      )
+    );
+  };
 
   return (
     <DoctorLayout>
@@ -43,19 +64,30 @@ export default function DoctorPatientsList() {
         <div className="w-6" />
       </div>
 
-      <div className="px-4 py-4 space-y-3">
+      <div className="px-4 py-4 space-y-3 pb-28">
         {loading && (
           <p className="text-center text-gray-400 py-8">جاري التحميل...</p>
         )}
         {!loading && patients.length === 0 && (
-          <p className="text-center text-gray-400 py-8">لا يوجد مرضى مسجلون</p>
+          <div className="text-center py-12">
+            <p className="text-gray-400 mb-4">لا يوجد مرضى مسجلون</p>
+            <button
+              onClick={() => navigate("/doctor/patients/add")}
+              className="px-6 py-3 bg-primary text-white rounded-xl text-sm font-semibold"
+            >
+              إضافة مريض
+            </button>
+          </div>
         )}
         {patients.map((p) => (
           <div key={p.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-            <div className="flex items-center justify-between">
-              <span className="text-primary text-sm font-medium cursor-pointer" onClick={() => navigate(`/doctor/patient/${p.user_id}`)}>
+            <div className="flex items-center justify-between mb-2">
+              <button
+                className="text-primary text-sm font-medium"
+                onClick={() => navigate(`/doctor/patient/${p.user_id}`)}
+              >
                 عرض الملف
-              </span>
+              </button>
               <div className="text-right">
                 <p className="font-bold text-gray-800">{p.full_name}</p>
                 <p className="text-sm text-gray-500">
@@ -63,9 +95,29 @@ export default function DoctorPatientsList() {
                 </p>
               </div>
             </div>
-            <div className="mt-3">
-              <span className="text-sm text-gray-600">
-                {p.hemophilia_severity || "مستقر"}
+            {/* Status selector */}
+            <div className="flex items-center justify-between mt-1">
+              <select
+                value={p.case_status}
+                onChange={(e) => updateStatus(p.assignment_id, e.target.value)}
+                className="text-xs text-gray-600 border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:border-primary"
+              >
+                {STATUS_OPTIONS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+              <span
+                className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                  p.case_status === "حرج"
+                    ? "bg-red-100 text-red-600"
+                    : p.case_status === "متابعة"
+                    ? "bg-yellow-100 text-yellow-700"
+                    : p.case_status === "نشط"
+                    ? "bg-blue-100 text-primary"
+                    : "bg-green-50 text-green-700"
+                }`}
+              >
+                {p.case_status}
               </span>
             </div>
           </div>
