@@ -35,9 +35,6 @@ export default function SignupForm({ loading, onSubmit, onSwitchToLogin }: Signu
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (role === "doctor" && !verificationFile) {
-      return;
-    }
     onSubmit({
       email,
       password,
@@ -180,7 +177,8 @@ export default function SignupForm({ loading, onSubmit, onSwitchToLogin }: Signu
         {role === "doctor" && (
           <div>
             <label className="block text-sm font-medium mb-1 text-right">
-              صورة كارنيه نقابة الأطباء <span className="text-destructive">*</span>
+              صورة كارنيه نقابة الأطباء{" "}
+              <span className="text-muted-foreground text-xs">(اختياري)</span>
             </label>
             <label className="flex items-center justify-center gap-2 w-full py-4 rounded-xl border-2 border-dashed border-border bg-card cursor-pointer hover:border-primary/50 transition-colors">
               <Upload size={20} className="text-muted-foreground" />
@@ -192,11 +190,10 @@ export default function SignupForm({ loading, onSubmit, onSwitchToLogin }: Signu
                 accept="image/*"
                 onChange={handleFileChange}
                 className="hidden"
-                required
               />
             </label>
             <p className="text-xs text-muted-foreground mt-1 text-right">
-              سيتم مراجعة الكارنيه للتحقق من هويتك كطبيب
+              يمكنك رفع الكارنيه لاحقاً للتحقق من هويتك كطبيب
             </p>
           </div>
         )}
