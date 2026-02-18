@@ -28,6 +28,12 @@ import ChatbotPage from "./pages/ChatbotPage";
 import WearablePage from "./pages/WearablePage";
 import DoctorDashboard from "./pages/DoctorDashboard";
 import DoctorPatientView from "./pages/DoctorPatientView";
+import DoctorPatientsList from "./pages/DoctorPatientsList";
+import DoctorActivePatientsPage from "./pages/DoctorActivePatientsPage";
+import DoctorProfilePage from "./pages/DoctorProfilePage";
+import DoctorPatientDetailPage from "./pages/DoctorPatientDetailPage";
+import DoctorAppointmentsPage from "./pages/DoctorAppointmentsPage";
+import DoctorAddAppointmentPage from "./pages/DoctorAddAppointmentPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -68,7 +74,12 @@ function AppRoutes() {
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<DoctorDashboard />} />
-          <Route path="/doctor/patient/:patientId" element={<DoctorPatientView />} />
+          <Route path="/doctor/patients" element={<DoctorPatientsList />} />
+          <Route path="/doctor/patients/active" element={<DoctorActivePatientsPage />} />
+          <Route path="/doctor/profile" element={<DoctorProfilePage />} />
+          <Route path="/doctor/patient/:patientId" element={<DoctorPatientDetailPage />} />
+          <Route path="/doctor/appointments" element={<DoctorAppointmentsPage />} />
+          <Route path="/doctor/appointments/add" element={<DoctorAddAppointmentPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
