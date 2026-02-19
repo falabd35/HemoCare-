@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import MobileLayout from "@/components/layout/MobileLayout";
+import BiosignalWidget from "@/components/BiosignalWidget";
 import BiosignalChart from "@/components/BiosignalChart";
 import { Syringe, Droplets, Activity, Stethoscope, MessageCircle, Building2, AlertTriangle, BookOpen, Watch, UserCheck, X, Check } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -178,6 +179,7 @@ export default function PatientHome() {
           </div>
         )}
 
+        <BiosignalWidget />
         <BiosignalChart />
         <div className="grid grid-cols-2 gap-3">
           {features.map((f) => {
