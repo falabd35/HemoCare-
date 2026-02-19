@@ -2,10 +2,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
-import PageTransition from "@/components/layout/PageTransition";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 import AuthPage from "./pages/AuthPage";
@@ -42,7 +40,6 @@ const queryClient = new QueryClient();
 
 function AppRoutes() {
   const { user, role, loading } = useAuth();
-  const location = useLocation();
 
   if (loading) {
     return (
@@ -61,30 +58,25 @@ function AppRoutes() {
   if (!user) {
     const hasOnboarded = localStorage.getItem("hemocare_onboarded") === "true";
     return (
-      <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          <Route path="/onboarding" element={<OnboardingPage />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="*" element={<Navigate to={hasOnboarded ? "/auth" : "/onboarding"} replace />} />
-        </Routes>
-      </AnimatePresence>
+      <Routes>
+        <Route path="/onboarding" element={<OnboardingPage />} />
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="*" element={<Navigate to={hasOnboarded ? "/auth" : "/onboarding"} replace />} />
+      </Routes>
     );
   }
 
   // User is authenticated but has no role — send back to auth to re-authenticate
   if (!role) {
     return (
-      <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          <Route path="*" element={<Navigate to="/auth" replace />} />
-        </Routes>
-      </AnimatePresence>
+      <Routes>
+        <Route path="*" element={<Navigate to="/auth" replace />} />
+      </Routes>
     );
   }
 
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
+    <Routes>
         {/* ── Doctor home ── */}
         <Route path="/" element={
           role === "doctor"
@@ -221,7 +213,6 @@ function AppRoutes() {
             : <Navigate to="/patient" replace />
         } />
       </Routes>
-    </AnimatePresence>
   );
 }
 
