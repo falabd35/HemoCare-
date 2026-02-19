@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { BLEProvider } from "@/contexts/BLEContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { useEffect } from "react";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
@@ -237,7 +238,9 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <AppRoutes />
+          <BLEProvider>
+            <AppRoutes />
+          </BLEProvider>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useBLE, BLEDevice } from "@/hooks/useBLE";
+import { useBLEContext } from "@/contexts/BLEContext";
+import { BLEDevice } from "@/hooks/useBLE";
 import { supabase } from "@/integrations/supabase/client";
 import MobileLayout from "@/components/layout/MobileLayout";
 import PageHeader from "@/components/layout/PageHeader";
@@ -119,7 +120,7 @@ function ManualEntryForm({ deviceName, userId, onSaved }: { deviceName: string; 
 
 export default function WearablePage() {
   const { user } = useAuth();
-  const { status, devices, connectedDevice, signals, error, hasStandardServices, scan, stopScan, connectDevice, disconnect } = useBLE();
+  const { status, devices, connectedDevice, signals, error, hasStandardServices, scan, stopScan, connectDevice, disconnect } = useBLEContext();
   const [saving, setSaving] = useState(false);
   const [autoSave, setAutoSave] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
