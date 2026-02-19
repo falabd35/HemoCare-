@@ -23,6 +23,14 @@ export interface BLEDevice {
 
 type BLEStatus = "idle" | "scanning" | "connecting" | "connected" | "error";
 
+// Known Huawei / Honor proprietary service UUIDs (best-effort)
+const HUAWEI_SERVICE_UUIDS = [
+  "0000fee0-0000-1000-8000-00805f9b34fb",
+  "0000fee1-0000-1000-8000-00805f9b34fb",
+  "0000fee7-0000-1000-8000-00805f9b34fb",
+  "6e400001-b5a3-f393-e0a9-e50e24dcca9e", // Nordic UART (some Huawei bands)
+];
+
 let BleClient: any = null;
 
 function isNative() {
@@ -59,6 +67,7 @@ export function useBLE() {
     diastolicBp: null,
   });
   const [error, setError] = useState<string | null>(null);
+  const [hasStandardServices, setHasStandardServices] = useState<boolean | null>(null);
   const scanTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const webBtCharacteristicsRef = useRef<any[]>([]);
 
@@ -222,13 +231,17 @@ export function useBLE() {
         const server = await btDevice.gatt!.connect();
         setConnectedDevice(device);
         setStatus("connected");
+        setHasStandardServices(null); // unknown until probed
         webBtCharacteristicsRef.current = [];
 
         btDevice.addEventListener("gattserverdisconnected", () => {
           setConnectedDevice(null);
           setStatus("idle");
+          setHasStandardServices(null);
           setSignals({ heartRate: null, spo2: null, systolicBp: null, diastolicBp: null });
         });
+
+        let foundServices = 0;
 
         // Heart Rate
         try {
@@ -242,6 +255,7 @@ export function useBLE() {
           });
           await hrChar.startNotifications();
           webBtCharacteristicsRef.current.push(hrChar);
+          foundServices++;
         } catch {}
 
         // Blood Pressure
@@ -256,6 +270,7 @@ export function useBLE() {
           });
           await bpChar.startNotifications();
           webBtCharacteristicsRef.current.push(bpChar);
+          foundServices++;
         } catch {}
 
         // SpO2
@@ -269,7 +284,12 @@ export function useBLE() {
           });
           await spo2Char.startNotifications();
           webBtCharacteristicsRef.current.push(spo2Char);
+          foundServices++;
         } catch {}
+
+        // Mark whether standard GATT services were found
+        // (Huawei/Samsung/Xiaomi proprietary watches will have foundServices === 0)
+        setHasStandardServices(foundServices > 0);
       } catch (e: any) {
         setError(e.message || "فشل الاتصال بالجهاز");
         setStatus("error");
@@ -354,6 +374,7 @@ export function useBLE() {
 
     setConnectedDevice(null);
     setSignals({ heartRate: null, spo2: null, systolicBp: null, diastolicBp: null });
+    setHasStandardServices(null);
     setStatus("idle");
   }, [connectedDevice]);
 
@@ -363,6 +384,7 @@ export function useBLE() {
     connectedDevice,
     signals,
     error,
+    hasStandardServices,
     isNativePlatform,
     hasWebBluetooth,
     scan,
