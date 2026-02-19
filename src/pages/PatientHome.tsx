@@ -66,6 +66,45 @@ export default function PatientHome() {
     fetchPendingRequests();
   }, [user]);
 
+  // Realtime: notify patient instantly when a doctor sends a link request
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel(`patient-doctor-requests-${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "patient_doctor",
+          filter: `patient_id=eq.${user.id}`,
+        },
+        async (payload) => {
+          if (payload.new?.status === "pending") {
+            // Fetch doctor name for the notification
+            const { data: profile } = await supabase
+              .from("profiles")
+              .select("full_name, specialty")
+              .eq("user_id", payload.new.doctor_id)
+              .single();
+
+            const doctorName = profile?.full_name || "طبيب";
+            toast(`📩 طلب ربط جديد من ${doctorName}`, {
+              description: "يريد هذا الطبيب متابعة حالتك الصحية",
+              duration: 6000,
+            });
+            fetchPendingRequests();
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user]);
+
   const handleRespond = async (requestId: string, accept: boolean) => {
     setResponding(requestId);
     const { error } = await supabase
