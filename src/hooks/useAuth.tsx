@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useRef, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 
@@ -16,48 +16,71 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<"patient" | "doctor" | null>(null);
+  // loading = true until both session AND role (if user exists) are fully resolved
   const [loading, setLoading] = useState(true);
+  // Track whether the initial auth setup is complete, to avoid race conditions
+  const initializedRef = useRef(false);
 
-  const fetchRole = async (userId: string) => {
-    try {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .single();
-      if (data) setRole(data.role as "patient" | "doctor");
-    } catch {
-      setRole(null);
+  const fetchRole = async (userId: string): Promise<"patient" | "doctor" | null> => {
+    const { data, error } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (error) {
+      console.error("fetchRole error:", error.message);
+      return null;
     }
+    return data ? (data.role as "patient" | "doctor") : null;
   };
 
   useEffect(() => {
     let isMounted = true;
 
-    // Listener for ONGOING auth changes (does NOT control loading)
+    // Listener for ONGOING auth changes (login / logout events AFTER initial load)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         if (!isMounted) return;
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          setTimeout(() => fetchRole(session.user.id), 0);
+
+        // Skip the initial duplicate fire from onAuthStateChange — let initializeAuth handle it
+        if (!initializedRef.current) return;
+
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+
+        if (currentUser) {
+          setLoading(true);
+          // Use setTimeout to avoid Supabase deadlock inside onAuthStateChange
+          setTimeout(async () => {
+            const resolvedRole = await fetchRole(currentUser.id);
+            if (isMounted) {
+              setRole(resolvedRole);
+              setLoading(false);
+            }
+          }, 0);
         } else {
           setRole(null);
+          setLoading(false);
         }
       }
     );
 
-    // INITIAL load (controls loading)
+    // INITIAL load: resolve session + role once, then mark as initialized
     const initializeAuth = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (!isMounted) return;
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          await fetchRole(session.user.id);
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+        if (currentUser) {
+          const resolvedRole = await fetchRole(currentUser.id);
+          if (isMounted) setRole(resolvedRole);
         }
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted) {
+          initializedRef.current = true;
+          setLoading(false);
+        }
       }
     };
 
