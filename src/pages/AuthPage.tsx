@@ -17,6 +17,7 @@ export default function AuthPage() {
     try {
       await signIn(email, password);
       toast.success("تم تسجيل الدخول بنجاح");
+      // Role-based redirect is handled by AppRoutes via ProtectedRoute
       navigate("/");
     } catch (err: any) {
       toast.error(err.message || "حدث خطأ");

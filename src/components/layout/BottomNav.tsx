@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 const tabs = [
   { path: "/profile", label: "الملف الشخصي", icon: User },
   { path: "/records", label: "السجلات", icon: ClipboardList },
-  { path: "/", label: "الرئيسية", icon: Home },
+  { path: "/patient", label: "الرئيسية", icon: Home },
 ];
 
 export default function BottomNav() {

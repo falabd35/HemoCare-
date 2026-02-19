@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { AnimatePresence } from "framer-motion";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import PageTransition from "@/components/layout/PageTransition";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 import AuthPage from "./pages/AuthPage";
 import OnboardingPage from "./pages/OnboardingPage";
@@ -41,7 +42,6 @@ const queryClient = new QueryClient();
 
 function AppRoutes() {
   const { user, role, loading } = useAuth();
-
   const location = useLocation();
 
   if (loading) {
@@ -57,6 +57,7 @@ function AppRoutes() {
     );
   }
 
+  // Unauthenticated routes
   if (!user) {
     const hasOnboarded = localStorage.getItem("hemocare_onboarded") === "true";
     return (
@@ -70,45 +71,158 @@ function AppRoutes() {
     );
   }
 
-  if (role === "doctor") {
+  // While role is still being fetched after login, keep showing loading
+  if (!role) {
     return (
-      <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          <Route path="/" element={<DoctorDashboard />} />
-          <Route path="/doctor/patients" element={<DoctorPatientsList />} />
-          <Route path="/doctor/patients/active" element={<DoctorActivePatientsPage />} />
-          <Route path="/doctor/profile" element={<DoctorProfilePage />} />
-          <Route path="/doctor/patient/:patientId" element={<DoctorPatientDetailPage />} />
-          <Route path="/doctor/appointments" element={<DoctorAppointmentsPage />} />
-          <Route path="/doctor/appointments/add" element={<DoctorAddAppointmentPage />} />
-          <Route path="/doctor/patients/add" element={<DoctorAddPatientPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AnimatePresence>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-12 h-12 mx-auto mb-3 bg-accent/20 rounded-full flex items-center justify-center animate-pulse">
+            <span className="text-xl">🩸</span>
+          </div>
+          <p className="text-muted-foreground text-sm">جاري التحميل...</p>
+        </div>
+      </div>
     );
   }
 
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PatientHome />} />
-        <Route path="/records" element={<RecordsPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/edit" element={<ProfileEditPage />} />
-        <Route path="/doses" element={<DosesListPage />} />
-        <Route path="/doses/add" element={<AddDosePage />} />
-        <Route path="/bleeding" element={<BleedingListPage />} />
-        <Route path="/bleeding/add" element={<AddBleedingPage />} />
-        <Route path="/symptoms" element={<SymptomsListPage />} />
-        <Route path="/symptoms/add" element={<AddSymptomPage />} />
-        <Route path="/activity" element={<ActivityListPage />} />
-        <Route path="/activity/add" element={<AddActivityPage />} />
-        <Route path="/emergency" element={<EmergencyPage />} />
-        <Route path="/factor-info" element={<FactorInfoPage />} />
-        <Route path="/hospitals" element={<HospitalsPage />} />
-        <Route path="/chatbot" element={<ChatbotPage />} />
-        <Route path="/wearable" element={<WearablePage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* ── Doctor home ── */}
+        <Route path="/" element={
+          role === "doctor"
+            ? <DoctorDashboard />
+            : <Navigate to="/patient" replace />
+        } />
+        <Route path="/doctor/patients" element={
+          <ProtectedRoute requiredRole="doctor">
+            <DoctorPatientsList />
+          </ProtectedRoute>
+        } />
+        <Route path="/doctor/patients/active" element={
+          <ProtectedRoute requiredRole="doctor">
+            <DoctorActivePatientsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/doctor/profile" element={
+          <ProtectedRoute requiredRole="doctor">
+            <DoctorProfilePage />
+          </ProtectedRoute>
+        } />
+        <Route path="/doctor/patient/:patientId" element={
+          <ProtectedRoute requiredRole="doctor">
+            <DoctorPatientDetailPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/doctor/appointments" element={
+          <ProtectedRoute requiredRole="doctor">
+            <DoctorAppointmentsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/doctor/appointments/add" element={
+          <ProtectedRoute requiredRole="doctor">
+            <DoctorAddAppointmentPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/doctor/patients/add" element={
+          <ProtectedRoute requiredRole="doctor">
+            <DoctorAddPatientPage />
+          </ProtectedRoute>
+        } />
+
+        {/* ── Patient routes ── */}
+        <Route path="/patient" element={
+          <ProtectedRoute requiredRole="patient">
+            <PatientHome />
+          </ProtectedRoute>
+        } />
+        <Route path="/records" element={
+          <ProtectedRoute requiredRole="patient">
+            <RecordsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/profile" element={
+          <ProtectedRoute requiredRole="patient">
+            <ProfilePage />
+          </ProtectedRoute>
+        } />
+        <Route path="/profile/edit" element={
+          <ProtectedRoute requiredRole="patient">
+            <ProfileEditPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/doses" element={
+          <ProtectedRoute requiredRole="patient">
+            <DosesListPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/doses/add" element={
+          <ProtectedRoute requiredRole="patient">
+            <AddDosePage />
+          </ProtectedRoute>
+        } />
+        <Route path="/bleeding" element={
+          <ProtectedRoute requiredRole="patient">
+            <BleedingListPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/bleeding/add" element={
+          <ProtectedRoute requiredRole="patient">
+            <AddBleedingPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/symptoms" element={
+          <ProtectedRoute requiredRole="patient">
+            <SymptomsListPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/symptoms/add" element={
+          <ProtectedRoute requiredRole="patient">
+            <AddSymptomPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/activity" element={
+          <ProtectedRoute requiredRole="patient">
+            <ActivityListPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/activity/add" element={
+          <ProtectedRoute requiredRole="patient">
+            <AddActivityPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/emergency" element={
+          <ProtectedRoute requiredRole="patient">
+            <EmergencyPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/factor-info" element={
+          <ProtectedRoute requiredRole="patient">
+            <FactorInfoPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/hospitals" element={
+          <ProtectedRoute requiredRole="patient">
+            <HospitalsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/chatbot" element={
+          <ProtectedRoute requiredRole="patient">
+            <ChatbotPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/wearable" element={
+          <ProtectedRoute requiredRole="patient">
+            <WearablePage />
+          </ProtectedRoute>
+        } />
+
+        {/* ── Default redirect based on role ── */}
+        <Route path="*" element={
+          role === "doctor"
+            ? <Navigate to="/" replace />
+            : <Navigate to="/patient" replace />
+        } />
       </Routes>
     </AnimatePresence>
   );
