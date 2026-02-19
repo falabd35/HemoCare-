@@ -126,11 +126,9 @@ export function useBLE() {
       setStatus("scanning");
       try {
         const device: any = await (navigator as any).bluetooth.requestDevice({
-          filters: [
-            { services: [HEART_RATE_SERVICE] },
-            { services: [BLOOD_PRESSURE_SERVICE] },
-            { services: [PULSE_OXIMETER_SERVICE] },
-          ],
+          // acceptAllDevices allows proprietary watches (Huawei, Xiaomi, Samsung, etc.)
+          // that don't advertise standard GATT service UUIDs
+          acceptAllDevices: true,
           optionalServices: [HEART_RATE_SERVICE, BLOOD_PRESSURE_SERVICE, PULSE_OXIMETER_SERVICE],
         });
         const bleDevice: BLEDevice = {
