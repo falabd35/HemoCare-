@@ -24,8 +24,9 @@ export default function DoctorPatientsList() {
     if (!user) return;
     const { data: assignments } = await supabase
       .from("patient_doctor")
-      .select("patient_id, is_active, case_status, id")
-      .eq("doctor_id", user.id);
+      .select("patient_id, is_active, case_status, id, status")
+      .eq("doctor_id", user.id)
+      .eq("status", "accepted");
 
     if (assignments && assignments.length > 0) {
       const ids = assignments.map((a) => a.patient_id);

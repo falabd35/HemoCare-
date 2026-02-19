@@ -41,16 +41,22 @@ export default function DoctorAddPatientPage() {
     if (!user || !found) return;
     setAdding(true);
 
-    // Check if already assigned
+    // Check if already assigned (pending or accepted)
     const { data: existing } = await supabase
       .from("patient_doctor")
-      .select("id")
+      .select("id, status")
       .eq("doctor_id", user.id)
       .eq("patient_id", found.user_id)
       .maybeSingle();
 
     if (existing) {
-      toast.error("هذا المريض مضاف بالفعل إلى قائمتك");
+      if (existing.status === "pending") {
+        toast.error("تم إرسال طلب ربط لهذا المريض بالفعل، في انتظار موافقته");
+      } else if (existing.status === "accepted") {
+        toast.error("هذا المريض مضاف بالفعل إلى قائمتك");
+      } else {
+        toast.error("تم رفض طلب الربط من قبل هذا المريض سابقاً");
+      }
       setAdding(false);
       return;
     }
@@ -58,15 +64,16 @@ export default function DoctorAddPatientPage() {
     const { error } = await supabase.from("patient_doctor").insert({
       doctor_id: user.id,
       patient_id: found.user_id,
-      is_active: true,
+      is_active: false,
       case_status: "مستقر",
+      status: "pending",
     });
 
     setAdding(false);
     if (error) {
       toast.error("حدث خطأ أثناء إضافة المريض");
     } else {
-      toast.success("تمت إضافة المريض بنجاح");
+      toast.success("تم إرسال طلب الربط للمريض، في انتظار موافقته");
       navigate("/doctor/patients");
     }
   };
@@ -129,9 +136,9 @@ export default function DoctorAddPatientPage() {
             <button
               onClick={handleAdd}
               disabled={adding}
-              className="w-full py-3 bg-primary text-white rounded-xl font-bold text-sm disabled:opacity-60"
+              className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-bold text-sm disabled:opacity-60"
             >
-              {adding ? "جاري الإضافة..." : "إضافة المريض إلى قائمتي"}
+              {adding ? "جاري الإرسال..." : "إرسال طلب ربط للمريض"}
             </button>
           </div>
         )}

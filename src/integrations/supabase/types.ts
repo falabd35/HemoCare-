@@ -268,6 +268,7 @@ export type Database = {
           id: string
           is_active: boolean | null
           patient_id: string
+          status: string
         }
         Insert: {
           case_status?: string
@@ -276,6 +277,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           patient_id: string
+          status?: string
         }
         Update: {
           case_status?: string
@@ -284,6 +286,7 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           patient_id?: string
+          status?: string
         }
         Relationships: []
       }
