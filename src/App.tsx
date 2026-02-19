@@ -71,17 +71,14 @@ function AppRoutes() {
     );
   }
 
-  // While role is still being fetched after login, keep showing loading
+  // User is authenticated but has no role — send back to auth to re-authenticate
   if (!role) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="w-12 h-12 mx-auto mb-3 bg-accent/20 rounded-full flex items-center justify-center animate-pulse">
-            <span className="text-xl">🩸</span>
-          </div>
-          <p className="text-muted-foreground text-sm">جاري التحميل...</p>
-        </div>
-      </div>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="*" element={<Navigate to="/auth" replace />} />
+        </Routes>
+      </AnimatePresence>
     );
   }
 
