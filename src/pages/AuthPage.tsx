@@ -45,34 +45,39 @@ export default function AuthPage() {
   }) => {
     setLoading(true);
     try {
-      await signUp(data.email, data.password, data.fullName, data.role);
-      const { data: { user: newUser } } = await supabase.auth.getUser();
-      if (newUser) {
-        const profileUpdate: Record<string, any> = {};
-        if (data.role === "patient") {
-          if (data.age) profileUpdate.age = parseInt(data.age);
-          if (data.weight) profileUpdate.weight = parseFloat(data.weight);
-          if (data.hemophiliaType) profileUpdate.hemophilia_type = data.hemophiliaType;
-          if (data.hemophiliaSeverity) profileUpdate.hemophilia_severity = data.hemophiliaSeverity;
-        }
+      // Pass all medical data to signUp — the edge function persists everything atomically
+      await signUp(data.email, data.password, data.fullName, data.role, {
+        age: data.age,
+        weight: data.weight,
+        hemophiliaType: data.hemophiliaType,
+        hemophiliaSeverity: data.hemophiliaSeverity,
+      });
 
-        if (data.role === "doctor" && data.verificationFile) {
+      // Doctor verification file is uploaded separately (requires knowing user ID)
+      if (data.role === "doctor" && data.verificationFile) {
+        const { data: { user: newUser } } = await supabase.auth.getUser();
+        if (newUser) {
           const ext = data.verificationFile.name.split(".").pop();
           const filePath = `${newUser.id}/card.${ext}`;
           const { error: uploadError } = await supabase.storage
             .from("verification-docs")
             .upload(filePath, data.verificationFile);
           if (!uploadError) {
-            profileUpdate.verification_status = "pending";
-            profileUpdate.verification_doc_url = filePath;
+            // Update verification fields via edge function using service role
+            await supabase.functions.invoke("initialize-profile", {
+              body: {
+                userId: newUser.id,
+                role: data.role,
+                fullName: data.fullName,
+                verificationStatus: "pending",
+                verificationDocUrl: filePath,
+              },
+            });
           }
         }
-
-        if (Object.keys(profileUpdate).length > 0) {
-          await supabase.from("profiles").update(profileUpdate).eq("user_id", newUser.id);
-        }
       }
-      toast.success("تم إنشاء الحساب! يرجى التحقق من بريدك الإلكتروني للتأكيد.");
+
+      toast.success("تم إنشاء الحساب! يرجى التأكيد من بريدك الإلكتروني.");
       setVerifyEmail(data.email);
       setView("verify");
     } catch (err: any) {

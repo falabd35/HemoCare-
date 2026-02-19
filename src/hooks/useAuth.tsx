@@ -6,7 +6,18 @@ interface AuthContextType {
   user: User | null;
   role: "patient" | "doctor" | null;
   loading: boolean;
-  signUp: (email: string, password: string, fullName: string, role: "patient" | "doctor") => Promise<void>;
+  signUp: (
+    email: string,
+    password: string,
+    fullName: string,
+    role: "patient" | "doctor",
+    profileData?: {
+      age?: string;
+      weight?: string;
+      hemophiliaType?: string;
+      hemophiliaSeverity?: string;
+    }
+  ) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -92,7 +103,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signUp = async (email: string, password: string, fullName: string, selectedRole: "patient" | "doctor") => {
+  const signUp = async (
+    email: string,
+    password: string,
+    fullName: string,
+    selectedRole: "patient" | "doctor",
+    profileData?: {
+      age?: string;
+      weight?: string;
+      hemophiliaType?: string;
+      hemophiliaSeverity?: string;
+    }
+  ) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -103,9 +125,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (error) throw error;
     if (data.user) {
-      await supabase.from("user_roles").insert({ user_id: data.user.id, role: selectedRole });
-      await supabase.from("profiles").update({ full_name: fullName }).eq("user_id", data.user.id);
-      setRole(selectedRole);
+      // Use edge function with service role to bypass RLS —
+      // client has no session when email verification is required
+      const { error: fnError } = await supabase.functions.invoke("initialize-profile", {
+        body: {
+          userId: data.user.id,
+          role: selectedRole,
+          fullName,
+          ...(profileData || {}),
+        },
+      });
+      if (fnError) throw fnError;
     }
   };
 
