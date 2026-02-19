@@ -10,9 +10,10 @@ interface LoginFormProps {
   loading: boolean;
   onSubmit: (email: string, password: string) => void;
   onSwitchToSignup: () => void;
+  onForgotPassword: () => void;
 }
 
-export default function LoginForm({ loading, onSubmit, onSwitchToSignup }: LoginFormProps) {
+export default function LoginForm({ loading, onSubmit, onSwitchToSignup, onForgotPassword }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -58,6 +59,15 @@ export default function LoginForm({ loading, onSubmit, onSwitchToSignup }: Login
                 dir="rtl"
                 required
               />
+            </div>
+            <div className="text-right mt-1">
+              <button
+                type="button"
+                onClick={onForgotPassword}
+                className="text-xs text-accent hover:underline"
+              >
+                نسيت كلمة المرور؟
+              </button>
             </div>
           </div>
 

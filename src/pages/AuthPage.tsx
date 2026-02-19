@@ -5,11 +5,12 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import LoginForm from "@/components/auth/LoginForm";
 import SignupForm from "@/components/auth/SignupForm";
+import ForgotPasswordPage from "./ForgotPasswordPage";
 
 export default function AuthPage() {
   const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
-  const [isLogin, setIsLogin] = useState(true);
+  const [view, setView] = useState<"login" | "signup" | "forgot">("login");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (email: string, password: string) => {
@@ -17,7 +18,6 @@ export default function AuthPage() {
     try {
       await signIn(email, password);
       toast.success("تم تسجيل الدخول بنجاح");
-      // Role-based redirect is handled by AppRoutes via ProtectedRoute
       navigate("/");
     } catch (err: any) {
       toast.error(err.message || "حدث خطأ");
@@ -75,12 +75,17 @@ export default function AuthPage() {
     }
   };
 
-  if (isLogin) {
+  if (view === "forgot") {
+    return <ForgotPasswordPage onBack={() => setView("login")} />;
+  }
+
+  if (view === "login") {
     return (
       <LoginForm
         loading={loading}
         onSubmit={handleLogin}
-        onSwitchToSignup={() => setIsLogin(false)}
+        onSwitchToSignup={() => setView("signup")}
+        onForgotPassword={() => setView("forgot")}
       />
     );
   }
@@ -89,7 +94,7 @@ export default function AuthPage() {
     <SignupForm
       loading={loading}
       onSubmit={handleSignup}
-      onSwitchToLogin={() => setIsLogin(true)}
+      onSwitchToLogin={() => setView("login")}
     />
   );
 }
