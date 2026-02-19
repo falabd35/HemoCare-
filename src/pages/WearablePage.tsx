@@ -242,8 +242,8 @@ export default function WearablePage() {
         <div className="bg-secondary/50 rounded-xl p-4">
           <p className="text-xs text-muted-foreground leading-relaxed">
             {typeof (navigator as any).bluetooth !== "undefined"
-              ? "✅ متصفحك يدعم Bluetooth — اضغط \"بحث عن الأجهزة\" لاختيار جهاز BLE حقيقي من قائمة الجهاز."
-              : "ℹ️ يدعم التطبيق أجهزة BLE القياسية (GATT). للاتصال بجهاز حقيقي، استخدم Chrome أو Edge على Android/سطح المكتب، أو ثبّت التطبيق على هاتفك."}
+            ? "✅ متصفحك يدعم Bluetooth — اضغط \"بحث عن الأجهزة\" لاختيار أي جهاز BLE قريب (Huawei، Samsung، Xiaomi وغيرها)."
+            : "ℹ️ يدعم التطبيق جميع أجهزة BLE بما فيها ساعات Huawei. للاتصال بجهاز حقيقي، استخدم Chrome أو Edge على Android/سطح المكتب، أو ثبّت التطبيق على هاتفك."}
             {" "}عند تفعيل الحفظ التلقائي، يتم تسجيل القراءات كل دقيقة تلقائياً.
           </p>
         </div>
