@@ -4,7 +4,7 @@ import { useBLE, BLEDevice } from "@/hooks/useBLE";
 import { supabase } from "@/integrations/supabase/client";
 import MobileLayout from "@/components/layout/MobileLayout";
 import PageHeader from "@/components/layout/PageHeader";
-import { Bluetooth, BluetoothSearching, Heart, Droplets, Activity, Save, Loader2, Wifi, WifiOff, AlertTriangle } from "lucide-react";
+import { Bluetooth, BluetoothSearching, Heart, Droplets, Activity, Save, Loader2, Wifi, WifiOff, AlertTriangle, PenLine } from "lucide-react";
 import { toast } from "sonner";
 
 const NORMAL_RANGES = {
@@ -27,9 +27,99 @@ function getAlerts(signals: { heartRate?: number | null; spo2?: number | null; s
   return alerts;
 }
 
+// Manual entry form for proprietary watches (Huawei, Samsung, Xiaomi, etc.)
+function ManualEntryForm({ deviceName, userId, onSaved }: { deviceName: string; userId: string; onSaved: () => void }) {
+  const [hr, setHr] = useState("");
+  const [spo2, setSpo2] = useState("");
+  const [sys, setSys] = useState("");
+  const [dia, setDia] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!hr && !spo2 && !sys) {
+      toast.error("أدخل قراءة واحدة على الأقل");
+      return;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("biosignal_readings" as any).insert({
+        user_id: userId,
+        device_name: deviceName,
+        heart_rate: hr ? Number(hr) : null,
+        spo2: spo2 ? Number(spo2) : null,
+        systolic_bp: sys ? Number(sys) : null,
+        diastolic_bp: dia ? Number(dia) : null,
+        auto_logged: false,
+      } as any);
+      if (error) throw error;
+      toast.success("تم حفظ القراءات بنجاح");
+      setHr(""); setSpo2(""); setSys(""); setDia("");
+      onSaved();
+    } catch {
+      toast.error("فشل حفظ القراءات");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="bg-card rounded-xl border border-border p-4 space-y-3 animate-fade-in">
+      <div className="flex items-center gap-2 mb-1">
+        <PenLine size={16} className="text-accent" />
+        <p className="text-sm font-bold text-foreground">إدخال القراءات يدوياً</p>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        جهازك ({deviceName}) متصل بنجاح ✅ — لكنه يستخدم بروتوكول خاص. اقرأ القيم من الساعة وأدخلها هنا لحفظها في سجلاتك.
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="text-xs text-muted-foreground block mb-1 text-right">النبض (bpm)</label>
+          <input
+            type="number" value={hr} onChange={e => setHr(e.target.value)}
+            placeholder="مثال: 75"
+            className="w-full bg-secondary rounded-lg px-3 py-2 text-sm text-foreground text-right border border-border focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+        </div>
+        <div>
+          <label className="text-xs text-muted-foreground block mb-1 text-right">SpO2 (%)</label>
+          <input
+            type="number" value={spo2} onChange={e => setSpo2(e.target.value)}
+            placeholder="مثال: 98"
+            className="w-full bg-secondary rounded-lg px-3 py-2 text-sm text-foreground text-right border border-border focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+        </div>
+        <div>
+          <label className="text-xs text-muted-foreground block mb-1 text-right">ضغط انقباضي</label>
+          <input
+            type="number" value={sys} onChange={e => setSys(e.target.value)}
+            placeholder="مثال: 120"
+            className="w-full bg-secondary rounded-lg px-3 py-2 text-sm text-foreground text-right border border-border focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+        </div>
+        <div>
+          <label className="text-xs text-muted-foreground block mb-1 text-right">ضغط انبساطي</label>
+          <input
+            type="number" value={dia} onChange={e => setDia(e.target.value)}
+            placeholder="مثال: 80"
+            className="w-full bg-secondary rounded-lg px-3 py-2 text-sm text-foreground text-right border border-border focus:outline-none focus:ring-1 focus:ring-accent"
+          />
+        </div>
+      </div>
+      <button
+        onClick={handleSave}
+        disabled={saving}
+        className="w-full py-2.5 bg-accent text-accent-foreground rounded-xl text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
+      >
+        {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+        حفظ القراءات
+      </button>
+    </div>
+  );
+}
+
 export default function WearablePage() {
   const { user } = useAuth();
-  const { status, devices, connectedDevice, signals, error, scan, stopScan, connectDevice, disconnect } = useBLE();
+  const { status, devices, connectedDevice, signals, error, hasStandardServices, scan, stopScan, connectDevice, disconnect } = useBLE();
   const [saving, setSaving] = useState(false);
   const [autoSave, setAutoSave] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -162,8 +252,17 @@ export default function WearablePage() {
           </div>
         )}
 
-        {/* Live Readings */}
-        {status === "connected" && (
+        {/* Connected: proprietary device → manual entry */}
+        {status === "connected" && hasStandardServices === false && connectedDevice && user && (
+          <ManualEntryForm
+            deviceName={connectedDevice.name}
+            userId={user.id}
+            onSaved={() => {}}
+          />
+        )}
+
+        {/* Live Readings (standard GATT devices only) */}
+        {status === "connected" && hasStandardServices !== false && (
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground">القراءات الحية</h3>
 
