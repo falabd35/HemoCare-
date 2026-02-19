@@ -10,7 +10,8 @@ import ForgotPasswordPage from "./ForgotPasswordPage";
 export default function AuthPage() {
   const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
-  const [view, setView] = useState<"login" | "signup" | "forgot">("login");
+  const [view, setView] = useState<"login" | "signup" | "forgot" | "verify">("login");
+  const [verifyEmail, setVerifyEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (email: string, password: string) => {
@@ -20,7 +21,12 @@ export default function AuthPage() {
       toast.success("تم تسجيل الدخول بنجاح");
       navigate("/");
     } catch (err: any) {
-      toast.error(err.message || "حدث خطأ");
+      // Surface a clear message if email is not confirmed yet
+      if (err.message?.toLowerCase().includes("email not confirmed")) {
+        toast.error("يرجى تأكيد بريدك الإلكتروني أولاً. تحقق من صندوق الوارد.");
+      } else {
+        toast.error(err.message || "حدث خطأ");
+      }
     } finally {
       setLoading(false);
     }
@@ -66,8 +72,9 @@ export default function AuthPage() {
           await supabase.from("profiles").update(profileUpdate).eq("user_id", newUser.id);
         }
       }
-      toast.success("تم إنشاء الحساب بنجاح. يرجى التحقق من بريدك الإلكتروني");
-      navigate("/");
+      toast.success("تم إنشاء الحساب! يرجى التحقق من بريدك الإلكتروني للتأكيد.");
+      setVerifyEmail(data.email);
+      setView("verify");
     } catch (err: any) {
       toast.error(err.message || "حدث خطأ");
     } finally {
@@ -77,6 +84,33 @@ export default function AuthPage() {
 
   if (view === "forgot") {
     return <ForgotPasswordPage onBack={() => setView("login")} />;
+  }
+
+  if (view === "verify") {
+    return (
+      <div className="min-h-screen max-w-md mx-auto bg-background flex flex-col items-center justify-center px-6">
+        <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mb-8">
+          <span className="text-3xl">💧</span>
+        </div>
+        <div className="text-center w-full">
+          <div className="text-5xl mb-4">📩</div>
+          <h1 className="text-xl font-bold text-foreground mb-2">تحقق من بريدك الإلكتروني</h1>
+          <p className="text-sm text-muted-foreground mb-1">
+            أرسلنا رابط التأكيد إلى:
+          </p>
+          <p className="text-sm font-semibold text-foreground mb-6 break-all">{verifyEmail}</p>
+          <p className="text-xs text-muted-foreground mb-8">
+            افتح البريد الإلكتروني واضغط على الرابط لتفعيل حسابك، ثم عد لتسجيل الدخول.
+          </p>
+          <button
+            onClick={() => setView("login")}
+            className="w-full py-3.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm"
+          >
+            الذهاب لتسجيل الدخول
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (view === "login") {
