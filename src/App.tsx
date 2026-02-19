@@ -39,9 +39,24 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 function AppRoutes() {
-  const { user, role, loading } = useAuth();
+  const { user, role, loading, signOut } = useAuth();
 
   if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-12 h-12 mx-auto mb-3 bg-accent/20 rounded-full flex items-center justify-center animate-pulse">
+            <span className="text-xl">🩸</span>
+          </div>
+          <p className="text-muted-foreground text-sm">جاري التحميل...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // User is authenticated but has no role assigned — sign them out so auth page renders cleanly
+  if (user && !role) {
+    signOut();
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
@@ -62,15 +77,6 @@ function AppRoutes() {
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="*" element={<Navigate to={hasOnboarded ? "/auth" : "/onboarding"} replace />} />
-      </Routes>
-    );
-  }
-
-  // User is authenticated but has no role — send back to auth to re-authenticate
-  if (!role) {
-    return (
-      <Routes>
-        <Route path="*" element={<Navigate to="/auth" replace />} />
       </Routes>
     );
   }
