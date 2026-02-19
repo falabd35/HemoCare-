@@ -18,6 +18,7 @@ export interface BioSignals {
 export interface BLEDevice {
   deviceId: string;
   name: string;
+  nativeDevice?: any; // Web Bluetooth BluetoothDevice reference
 }
 
 type BLEStatus = "idle" | "scanning" | "connecting" | "connected" | "error";
@@ -25,11 +26,17 @@ type BLEStatus = "idle" | "scanning" | "connecting" | "connected" | "error";
 let BleClient: any = null;
 
 function isNative() {
-  return typeof (window as any)?.Capacitor !== "undefined" &&
-    (window as any)?.Capacitor?.isNativePlatform?.() === true;
+  return (
+    typeof (window as any)?.Capacitor !== "undefined" &&
+    (window as any)?.Capacitor?.isNativePlatform?.() === true
+  );
 }
 
-async function getBleClient() {
+function hasWebBluetooth(): boolean {
+  return !isNative() && "bluetooth" in navigator;
+}
+
+async function getCapacitorBleClient() {
   if (!isNative()) return null;
   if (BleClient) return BleClient;
   try {
@@ -53,19 +60,14 @@ export function useBLE() {
   });
   const [error, setError] = useState<string | null>(null);
   const scanTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const webBtCharacteristicsRef = useRef<any[]>([]);
 
-  const isNativePlatform = useCallback(() => {
-    // Check if running on Capacitor native
-    return typeof (window as any)?.Capacitor !== "undefined" &&
-      (window as any)?.Capacitor?.isNativePlatform?.();
-  }, []);
+  const isNativePlatform = useCallback(() => isNative(), []);
 
-  const initialize = useCallback(async () => {
-    const client = await getBleClient();
-    if (!client) {
-      setError("Bluetooth غير متاح - يرجى استخدام التطبيق على الهاتف");
-      return false;
-    }
+  // ── Capacitor BLE initialize ──────────────────────────────────────────────
+  const initializeCapacitor = useCallback(async () => {
+    const client = await getCapacitorBleClient();
+    if (!client) return false;
     try {
       await client.initialize({ androidNeverForLocation: true });
       return true;
@@ -75,63 +77,99 @@ export function useBLE() {
     }
   }, []);
 
+  // ── Scan ──────────────────────────────────────────────────────────────────
   const scan = useCallback(async () => {
     setError(null);
     setDevices([]);
-    setStatus("scanning");
 
-    const client = await getBleClient();
-    if (!client) {
-      // Simulation mode for web preview — stagger device discovery
-      const simDevices: BLEDevice[] = [
-        { deviceId: "sim-001", name: "Mi Band 8 Pro" },
-        { deviceId: "sim-002", name: "Galaxy Watch 6" },
-        { deviceId: "sim-003", name: "Pulse Oximeter X1" },
-      ];
-      let i = 0;
-      const discoveryInterval = setInterval(() => {
-        if (i >= simDevices.length) {
-          clearInterval(discoveryInterval);
+    // Native Capacitor path
+    if (isNative()) {
+      setStatus("scanning");
+      const client = await getCapacitorBleClient();
+      if (!client) {
+        setError("فشل تحميل مكتبة البلوتوث");
+        setStatus("error");
+        return;
+      }
+      try {
+        const ok = await initializeCapacitor();
+        if (!ok) { setStatus("error"); return; }
+
+        const found: BLEDevice[] = [];
+        await client.requestLEScan(
+          {
+            services: [HEART_RATE_SERVICE, BLOOD_PRESSURE_SERVICE, PULSE_OXIMETER_SERVICE],
+            allowDuplicates: false,
+          },
+          (result: any) => {
+            const name = result.localName || result.device?.name || "جهاز غير معروف";
+            const deviceId = result.device?.deviceId;
+            if (deviceId && !found.find((d) => d.deviceId === deviceId)) {
+              found.push({ deviceId, name });
+              setDevices([...found]);
+            }
+          }
+        );
+        scanTimeoutRef.current = setTimeout(async () => {
+          try { await client.stopLEScan(); } catch {}
           setStatus("idle");
-          return;
-        }
-        const device = simDevices[i];
-        i++;
-        setDevices((prev) => [...prev, device]);
-      }, 800);
-      (window as any).__bleScanInterval = discoveryInterval;
+        }, 10000);
+      } catch (e: any) {
+        setError(e.message || "فشل البحث عن الأجهزة");
+        setStatus("error");
+      }
       return;
     }
 
-    try {
-      const ok = await initialize();
-      if (!ok) { setStatus("error"); return; }
-
-      const found: BLEDevice[] = [];
-      await client.requestLEScan(
-        {
-          services: [HEART_RATE_SERVICE, BLOOD_PRESSURE_SERVICE, PULSE_OXIMETER_SERVICE],
-          allowDuplicates: false,
-        },
-        (result: any) => {
-          const name = result.localName || result.device?.name || "جهاز غير معروف";
-          const deviceId = result.device?.deviceId;
-          if (deviceId && !found.find((d) => d.deviceId === deviceId)) {
-            found.push({ deviceId, name });
-            setDevices([...found]);
-          }
-        }
-      );
-
-      scanTimeoutRef.current = setTimeout(async () => {
-        try { await client.stopLEScan(); } catch {}
+    // Web Bluetooth path
+    if (hasWebBluetooth()) {
+      setStatus("scanning");
+      try {
+        const device: any = await (navigator as any).bluetooth.requestDevice({
+          filters: [
+            { services: [HEART_RATE_SERVICE] },
+            { services: [BLOOD_PRESSURE_SERVICE] },
+            { services: [PULSE_OXIMETER_SERVICE] },
+          ],
+          optionalServices: [HEART_RATE_SERVICE, BLOOD_PRESSURE_SERVICE, PULSE_OXIMETER_SERVICE],
+        });
+        const bleDevice: BLEDevice = {
+          deviceId: device.id,
+          name: device.name || "جهاز غير معروف",
+          nativeDevice: device,
+        };
+        setDevices([bleDevice]);
         setStatus("idle");
-      }, 10000);
-    } catch (e: any) {
-      setError(e.message || "فشل البحث عن الأجهزة");
-      setStatus("error");
+      } catch (e: any) {
+        if (e.name === "NotFoundError" || e.name === "AbortError") {
+          // User cancelled the picker — not an error
+          setStatus("idle");
+        } else {
+          setError(e.message || "فشل البحث عن الأجهزة");
+          setStatus("error");
+        }
+      }
+      return;
     }
-  }, [initialize]);
+
+    // Simulation fallback (non-native, no Web Bluetooth)
+    setStatus("scanning");
+    const simDevices: BLEDevice[] = [
+      { deviceId: "sim-001", name: "Mi Band 8 Pro" },
+      { deviceId: "sim-002", name: "Galaxy Watch 6" },
+      { deviceId: "sim-003", name: "Pulse Oximeter X1" },
+    ];
+    let i = 0;
+    const discoveryInterval = setInterval(() => {
+      if (i >= simDevices.length) {
+        clearInterval(discoveryInterval);
+        setStatus("idle");
+        return;
+      }
+      setDevices((prev) => [...prev, simDevices[i++]]);
+    }, 800);
+    (window as any).__bleScanInterval = discoveryInterval;
+  }, [initializeCapacitor]);
 
   const stopScan = useCallback(async () => {
     if (scanTimeoutRef.current) clearTimeout(scanTimeoutRef.current);
@@ -139,58 +177,115 @@ export function useBLE() {
       clearInterval((window as any).__bleScanInterval);
       delete (window as any).__bleScanInterval;
     }
-    const client = await getBleClient();
+    const client = await getCapacitorBleClient();
     if (client) {
       try { await client.stopLEScan(); } catch {}
     }
     setStatus("idle");
   }, []);
 
+  // ── Connect ───────────────────────────────────────────────────────────────
   const connectDevice = useCallback(async (device: BLEDevice) => {
     setError(null);
     setStatus("connecting");
 
-    const client = await getBleClient();
-
-    // Simulation mode — realistic gradual changes
-    if (!client || device.deviceId.startsWith("sim-")) {
-      // Simulate connection delay
+    // ── Simulation ──
+    if (device.deviceId.startsWith("sim-")) {
       await new Promise((r) => setTimeout(r, 1500));
       setConnectedDevice(device);
       setStatus("connected");
 
-      // Base values with small drift for realism
       const base = { hr: 72, spo2: 97, sys: 120, dia: 78 };
       let step = 0;
-
       const simulateReading = () => {
         step++;
-        // Gradual drift with occasional spikes
         const drift = (range: number) => Math.round((Math.random() - 0.5) * range);
-        const spike = step % 12 === 0; // occasional abnormal reading
-
-        const hr = spike
-          ? base.hr + 45 + drift(10) // tachycardia spike
-          : Math.max(50, Math.min(110, base.hr + drift(8)));
-        const spo2 = spike
-          ? 88 + drift(2) // low SpO2 spike
-          : Math.max(93, Math.min(100, base.spo2 + drift(2)));
+        const spike = step % 12 === 0;
+        const hr = spike ? base.hr + 45 + drift(10) : Math.max(50, Math.min(110, base.hr + drift(8)));
+        const spo2 = spike ? 88 + drift(2) : Math.max(93, Math.min(100, base.spo2 + drift(2)));
         const sys = Math.max(95, Math.min(155, base.sys + drift(10)));
         const dia = Math.max(60, Math.min(95, base.dia + drift(6)));
-
-        // Update base slowly toward current for natural drift
         base.hr += Math.round((hr - base.hr) * 0.1);
         base.spo2 += Math.round((spo2 - base.spo2) * 0.1);
         base.sys += Math.round((sys - base.sys) * 0.1);
         base.dia += Math.round((dia - base.dia) * 0.1);
-
         setSignals({ heartRate: hr, spo2, systolicBp: sys, diastolicBp: dia });
       };
-
       simulateReading();
+      const simInterval = setInterval(simulateReading, 2000);
+      (window as any).__bleSimInterval = simInterval;
       return;
     }
 
+    // ── Web Bluetooth ──
+    if (device.nativeDevice) {
+      try {
+        const btDevice = device.nativeDevice;
+        const server = await btDevice.gatt!.connect();
+        setConnectedDevice(device);
+        setStatus("connected");
+        webBtCharacteristicsRef.current = [];
+
+        btDevice.addEventListener("gattserverdisconnected", () => {
+          setConnectedDevice(null);
+          setStatus("idle");
+          setSignals({ heartRate: null, spo2: null, systolicBp: null, diastolicBp: null });
+        });
+
+        // Heart Rate
+        try {
+          const hrService = await server.getPrimaryService(HEART_RATE_SERVICE);
+          const hrChar = await hrService.getCharacteristic(HEART_RATE_MEASUREMENT);
+          hrChar.addEventListener("characteristicvaluechanged", (e: Event) => {
+            const value = (e.target as any).value as DataView;
+            const flags = value.getUint8(0);
+            const hr = flags & 0x01 ? value.getUint16(1, true) : value.getUint8(1);
+            setSignals((prev) => ({ ...prev, heartRate: hr }));
+          });
+          await hrChar.startNotifications();
+          webBtCharacteristicsRef.current.push(hrChar);
+        } catch {}
+
+        // Blood Pressure
+        try {
+          const bpService = await server.getPrimaryService(BLOOD_PRESSURE_SERVICE);
+          const bpChar = await bpService.getCharacteristic(BLOOD_PRESSURE_MEASUREMENT);
+          bpChar.addEventListener("characteristicvaluechanged", (e: Event) => {
+            const value = (e.target as any).value as DataView;
+            const systolic = value.getUint16(1, true);
+            const diastolic = value.getUint16(3, true);
+            setSignals((prev) => ({ ...prev, systolicBp: systolic, diastolicBp: diastolic }));
+          });
+          await bpChar.startNotifications();
+          webBtCharacteristicsRef.current.push(bpChar);
+        } catch {}
+
+        // SpO2
+        try {
+          const spo2Service = await server.getPrimaryService(PULSE_OXIMETER_SERVICE);
+          const spo2Char = await spo2Service.getCharacteristic(SPO2_MEASUREMENT);
+          spo2Char.addEventListener("characteristicvaluechanged", (e: Event) => {
+            const value = (e.target as any).value as DataView;
+            const spo2 = value.getUint8(1);
+            setSignals((prev) => ({ ...prev, spo2 }));
+          });
+          await spo2Char.startNotifications();
+          webBtCharacteristicsRef.current.push(spo2Char);
+        } catch {}
+      } catch (e: any) {
+        setError(e.message || "فشل الاتصال بالجهاز");
+        setStatus("error");
+      }
+      return;
+    }
+
+    // ── Capacitor Native ──
+    const client = await getCapacitorBleClient();
+    if (!client) {
+      setError("لا يمكن الاتصال بدون Capacitor أو Web Bluetooth");
+      setStatus("error");
+      return;
+    }
     try {
       await client.connect(device.deviceId, (disconnectedId: string) => {
         if (disconnectedId === device.deviceId) {
@@ -199,11 +294,9 @@ export function useBLE() {
           setSignals({ heartRate: null, spo2: null, systolicBp: null, diastolicBp: null });
         }
       });
-
       setConnectedDevice(device);
       setStatus("connected");
 
-      // Subscribe to Heart Rate
       try {
         await client.startNotifications(device.deviceId, HEART_RATE_SERVICE, HEART_RATE_MEASUREMENT,
           (value: DataView) => {
@@ -213,8 +306,6 @@ export function useBLE() {
           }
         );
       } catch {}
-
-      // Subscribe to Blood Pressure
       try {
         await client.startNotifications(device.deviceId, BLOOD_PRESSURE_SERVICE, BLOOD_PRESSURE_MEASUREMENT,
           (value: DataView) => {
@@ -224,8 +315,6 @@ export function useBLE() {
           }
         );
       } catch {}
-
-      // Subscribe to SpO2
       try {
         await client.startNotifications(device.deviceId, PULSE_OXIMETER_SERVICE, SPO2_MEASUREMENT,
           (value: DataView) => {
@@ -240,19 +329,31 @@ export function useBLE() {
     }
   }, []);
 
+  // ── Disconnect ────────────────────────────────────────────────────────────
   const disconnect = useCallback(async () => {
-    // Clear simulation interval
     if ((window as any).__bleSimInterval) {
       clearInterval((window as any).__bleSimInterval);
       delete (window as any).__bleSimInterval;
     }
 
+    // Stop Web Bluetooth notifications
+    for (const char of webBtCharacteristicsRef.current) {
+      try { await char.stopNotifications(); } catch {}
+    }
+    webBtCharacteristicsRef.current = [];
+
     if (connectedDevice) {
-      const client = await getBleClient();
-      if (client && !connectedDevice.deviceId.startsWith("sim-")) {
+      // Web Bluetooth disconnect
+      if (connectedDevice.nativeDevice?.gatt?.connected) {
+        try { connectedDevice.nativeDevice.gatt.disconnect(); } catch {}
+      }
+      // Capacitor disconnect
+      const client = await getCapacitorBleClient();
+      if (client && !connectedDevice.deviceId.startsWith("sim-") && !connectedDevice.nativeDevice) {
         try { await client.disconnect(connectedDevice.deviceId); } catch {}
       }
     }
+
     setConnectedDevice(null);
     setSignals({ heartRate: null, spo2: null, systolicBp: null, diastolicBp: null });
     setStatus("idle");
@@ -265,6 +366,7 @@ export function useBLE() {
     signals,
     error,
     isNativePlatform,
+    hasWebBluetooth,
     scan,
     stopScan,
     connectDevice,

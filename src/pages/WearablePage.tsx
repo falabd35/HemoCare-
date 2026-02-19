@@ -241,8 +241,10 @@ export default function WearablePage() {
         {/* Info */}
         <div className="bg-secondary/50 rounded-xl p-4">
           <p className="text-xs text-muted-foreground leading-relaxed">
-            يدعم التطبيق أجهزة BLE القياسية التي تتبع بروتوكول GATT لقياس النبض وSpO2 وضغط الدم.
-            عند تفعيل الحفظ التلقائي، يتم تسجيل القراءات كل دقيقة تلقائياً.
+            {typeof (navigator as any).bluetooth !== "undefined"
+              ? "✅ متصفحك يدعم Bluetooth — اضغط \"بحث عن الأجهزة\" لاختيار جهاز BLE حقيقي من قائمة الجهاز."
+              : "ℹ️ يدعم التطبيق أجهزة BLE القياسية (GATT). للاتصال بجهاز حقيقي، استخدم Chrome أو Edge على Android/سطح المكتب، أو ثبّت التطبيق على هاتفك."}
+            {" "}عند تفعيل الحفظ التلقائي، يتم تسجيل القراءات كل دقيقة تلقائياً.
           </p>
         </div>
       </div>
