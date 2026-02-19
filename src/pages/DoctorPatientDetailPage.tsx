@@ -17,7 +17,7 @@ export default function DoctorPatientDetailPage() {
       .from("profiles")
       .select("*")
       .eq("user_id", patientId)
-      .single()
+      .maybeSingle()
       .then(({ data }) => setProfile(data));
 
     supabase
@@ -26,7 +26,7 @@ export default function DoctorPatientDetailPage() {
       .eq("user_id", patientId)
       .order("dose_date", { ascending: false })
       .limit(1)
-      .single()
+      .maybeSingle()
       .then(({ data }) => setLastDose(data));
 
     supabase
@@ -35,7 +35,7 @@ export default function DoctorPatientDetailPage() {
       .eq("user_id", patientId)
       .order("bleeding_date", { ascending: false })
       .limit(1)
-      .single()
+      .maybeSingle()
       .then(({ data }) => setLastBleeding(data));
   }, [patientId]);
 

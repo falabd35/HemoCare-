@@ -20,7 +20,7 @@ export default function ProfileEditPage() {
 
   useEffect(() => {
     if (user) {
-      supabase.from("profiles").select("*").eq("user_id", user.id).single()
+      supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle()
         .then(({ data }) => {
           if (data) {
             setForm({
