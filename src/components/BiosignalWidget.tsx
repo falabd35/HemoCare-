@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useBLEContext } from "@/contexts/BLEContext";
@@ -6,6 +6,9 @@ import { Heart, Droplets, Activity, Watch, Wifi } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import { ar } from "date-fns/locale";
+import { toast } from "sonner";
+
+const AUTO_SAVE_INTERVAL_MS = 60_000;
 
 type LatestReading = {
   heart_rate: number | null;
@@ -100,6 +103,8 @@ export default function BiosignalWidget() {
   // Animated value state — updates every second from BLE signals
   const [liveValues, setLiveValues] = useState({ hr: null as number | null, spo2: null as number | null, sys: null as number | null, dia: null as number | null });
   const tickRef = useRef<ReturnType<typeof setInterval>>();
+  const autoSaveRef = useRef<ReturnType<typeof setInterval>>();
+  const lastSaveRef = useRef<number>(0);
 
   // Load DB reading on mount (fallback when not connected)
   useEffect(() => {
@@ -117,6 +122,37 @@ export default function BiosignalWidget() {
     };
     fetch();
   }, [user]);
+
+  // Auto-save readings to DB every 60 seconds when BLE is connected
+  const saveReadings = useCallback(async () => {
+    if (!user) return;
+    const hasAny = signals.heartRate || signals.spo2 || signals.systolicBp;
+    if (!hasAny) return;
+    // Debounce: skip if we saved less than 55 seconds ago (protects against double-mount)
+    if (Date.now() - lastSaveRef.current < 55_000) return;
+    lastSaveRef.current = Date.now();
+    try {
+      const { error } = await supabase.from("biosignal_readings" as any).insert({
+        user_id: user.id,
+        device_name: connectedDevice?.name || "غير معروف",
+        heart_rate: signals.heartRate,
+        spo2: signals.spo2,
+        systolic_bp: signals.systolicBp,
+        diastolic_bp: signals.diastolicBp,
+        auto_logged: true,
+      } as any);
+      if (!error) toast.success("تم حفظ القراءات تلقائياً", { duration: 2500 });
+    } catch { /* silent */ }
+  }, [user, signals, connectedDevice]);
+
+  useEffect(() => {
+    if (isConnected) {
+      autoSaveRef.current = setInterval(saveReadings, AUTO_SAVE_INTERVAL_MS);
+    } else {
+      clearInterval(autoSaveRef.current);
+    }
+    return () => clearInterval(autoSaveRef.current);
+  }, [isConnected, saveReadings]);
 
   // Tick every second while BLE is connected to refresh displayed values
   useEffect(() => {
