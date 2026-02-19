@@ -3,9 +3,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import DoctorLayout from "@/components/layout/DoctorLayout";
 import { useNavigate } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Plus, ChevronLeft } from "lucide-react";
 
 const STATUS_OPTIONS = ["مستقر", "متابعة", "حرج", "نشط"];
+
+const statusStyle: Record<string, string> = {
+  حرج: "bg-red-100 text-red-600",
+  متابعة: "bg-yellow-100 text-yellow-700",
+  نشط: "bg-blue-100 text-primary",
+  مستقر: "bg-green-50 text-green-700",
+};
 
 export default function DoctorPatientsList() {
   const { user } = useAuth();
@@ -59,7 +66,9 @@ export default function DoctorPatientsList() {
     <DoctorLayout>
       {/* Header */}
       <div className="bg-white px-5 py-4 flex items-center justify-between border-b border-gray-100">
-        <button onClick={() => navigate(-1)} className="text-gray-500 text-xl">⇐</button>
+        <button onClick={() => navigate(-1)} className="text-gray-500">
+          <ChevronLeft size={22} />
+        </button>
         <h1 className="text-lg font-bold text-gray-800">المرضى</h1>
         <div className="w-6" />
       </div>
@@ -70,7 +79,10 @@ export default function DoctorPatientsList() {
         )}
         {!loading && patients.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-gray-400 mb-4">لا يوجد مرضى مسجلون</p>
+            <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+              <span className="text-3xl">👥</span>
+            </div>
+            <p className="text-gray-400 mb-4 text-sm">لا يوجد مرضى مسجلون</p>
             <button
               onClick={() => navigate("/doctor/patients/add")}
               className="px-6 py-3 bg-primary text-white rounded-xl text-sm font-semibold"
@@ -81,44 +93,48 @@ export default function DoctorPatientsList() {
         )}
         {patients.map((p) => (
           <div key={p.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-            <div className="flex items-center justify-between mb-2">
+            {/* Top row: name + view */}
+            <div className="flex items-start justify-between mb-3">
               <button
-                className="text-primary text-sm font-medium"
+                className="text-primary text-sm font-medium flex items-center gap-1"
                 onClick={() => navigate(`/doctor/patient/${p.user_id}`)}
               >
                 عرض الملف
+                <ChevronLeft size={14} />
               </button>
               <div className="text-right">
-                <p className="font-bold text-gray-800">{p.full_name}</p>
-                <p className="text-sm text-gray-500">
-                  نوع الهيموفيليا: {p.hemophilia_type || "—"}
+                <p className="font-bold text-gray-800 text-base">{p.full_name}</p>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  {p.hemophilia_type ? `هيموفيليا ${p.hemophilia_type}` : "نوع غير محدد"}
+                  {p.hemophilia_severity ? ` • ${p.hemophilia_severity}` : ""}
                 </p>
+                {p.age && (
+                  <p className="text-xs text-gray-400">العمر: {p.age} سنة</p>
+                )}
               </div>
             </div>
-            {/* Status selector */}
-            <div className="flex items-center justify-between mt-1">
+
+            {/* Status row */}
+            <div className="flex items-center justify-between pt-3 border-t border-gray-50">
               <select
                 value={p.case_status}
                 onChange={(e) => updateStatus(p.assignment_id, e.target.value)}
-                className="text-xs text-gray-600 border border-gray-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:border-primary"
+                className="text-xs text-gray-600 border border-gray-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-primary"
               >
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
-              <span
-                className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                  p.case_status === "حرج"
-                    ? "bg-red-100 text-red-600"
-                    : p.case_status === "متابعة"
-                    ? "bg-yellow-100 text-yellow-700"
-                    : p.case_status === "نشط"
-                    ? "bg-blue-100 text-primary"
-                    : "bg-green-50 text-green-700"
-                }`}
-              >
-                {p.case_status}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-400">حالة الحالة:</span>
+                <span
+                  className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                    statusStyle[p.case_status] || statusStyle["مستقر"]
+                  }`}
+                >
+                  {p.case_status}
+                </span>
+              </div>
             </div>
           </div>
         ))}
