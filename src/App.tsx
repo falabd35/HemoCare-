@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { useEffect } from "react";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 import AuthPage from "./pages/AuthPage";
@@ -42,6 +43,13 @@ const queryClient = new QueryClient();
 function AppRoutes() {
   const { user, role, loading, signOut } = useAuth();
 
+  // Sign out users who are authenticated but have no role
+  useEffect(() => {
+    if (!loading && user && !role) {
+      signOut();
+    }
+  }, [user, role, loading]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -55,9 +63,7 @@ function AppRoutes() {
     );
   }
 
-  // User is authenticated but has no role assigned — sign them out so auth page renders cleanly
   if (user && !role) {
-    signOut();
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
