@@ -2,7 +2,10 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import MobileLayout from "@/components/layout/MobileLayout";
 import BiosignalChart from "@/components/BiosignalChart";
-import { Syringe, Droplets, Activity, Stethoscope, MessageCircle, Building2, AlertTriangle, BookOpen, Watch } from "lucide-react";
+import { Syringe, Droplets, Activity, Stethoscope, MessageCircle, Building2, AlertTriangle, BookOpen, Watch, UserCheck, X, Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const features = [
   { icon: Syringe, label: "تسجيل الجرعات", path: "/doses/add", color: "text-accent" },
@@ -16,9 +19,71 @@ const features = [
   { icon: MessageCircle, label: "المساعد الذكي", path: "/chatbot", color: "text-accent" },
 ];
 
+interface PendingRequest {
+  id: string;
+  doctor_id: string;
+  doctor_name: string;
+  doctor_specialty?: string;
+}
+
 export default function PatientHome() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [pendingRequests, setPendingRequests] = useState<PendingRequest[]>([]);
+  const [responding, setResponding] = useState<string | null>(null);
+
+  const fetchPendingRequests = async () => {
+    if (!user) return;
+    const { data: requests } = await supabase
+      .from("patient_doctor")
+      .select("id, doctor_id, status")
+      .eq("patient_id", user.id)
+      .eq("status", "pending");
+
+    if (requests && requests.length > 0) {
+      const doctorIds = requests.map((r) => r.doctor_id);
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, specialty")
+        .in("user_id", doctorIds);
+
+      const enriched = requests.map((r) => {
+        const profile = profiles?.find((p) => p.user_id === r.doctor_id);
+        return {
+          id: r.id,
+          doctor_id: r.doctor_id,
+          doctor_name: profile?.full_name || "طبيب",
+          doctor_specialty: profile?.specialty || undefined,
+        };
+      });
+      setPendingRequests(enriched);
+    } else {
+      setPendingRequests([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchPendingRequests();
+  }, [user]);
+
+  const handleRespond = async (requestId: string, accept: boolean) => {
+    setResponding(requestId);
+    const { error } = await supabase
+      .from("patient_doctor")
+      .update({
+        status: accept ? "accepted" : "rejected",
+        is_active: accept,
+      })
+      .eq("id", requestId);
+
+    setResponding(null);
+    if (error) {
+      toast.error("حدث خطأ، حاول مرة أخرى");
+    } else {
+      toast.success(accept ? "تم قبول طلب الطبيب" : "تم رفض طلب الطبيب");
+      fetchPendingRequests();
+    }
+  };
 
   return (
     <MobileLayout>
@@ -28,6 +93,52 @@ export default function PatientHome() {
       </div>
 
       <div className="px-4 py-6 space-y-4">
+        {/* Pending Doctor Requests */}
+        {pendingRequests.length > 0 && (
+          <div className="space-y-3">
+            {pendingRequests.map((req) => (
+              <div
+                key={req.id}
+                className="bg-blue-50 border border-blue-200 rounded-2xl p-4"
+              >
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <UserCheck size={20} className="text-primary" />
+                  </div>
+                  <div className="text-right flex-1">
+                    <p className="font-bold text-gray-800 text-sm">طلب ربط من طبيب</p>
+                    <p className="text-sm text-gray-700 font-semibold">{req.doctor_name}</p>
+                    {req.doctor_specialty && (
+                      <p className="text-xs text-gray-500">{req.doctor_specialty}</p>
+                    )}
+                    <p className="text-xs text-gray-500 mt-1">
+                      يريد هذا الطبيب متابعة حالتك الصحية. هل توافق؟
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleRespond(req.id, false)}
+                    disabled={responding === req.id}
+                    className="flex-1 py-2 border border-red-300 text-red-600 rounded-xl text-sm font-semibold flex items-center justify-center gap-1 bg-white disabled:opacity-60"
+                  >
+                    <X size={14} />
+                    رفض
+                  </button>
+                  <button
+                    onClick={() => handleRespond(req.id, true)}
+                    disabled={responding === req.id}
+                    className="flex-1 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-semibold flex items-center justify-center gap-1 disabled:opacity-60"
+                  >
+                    <Check size={14} />
+                    قبول
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
         <BiosignalChart />
         <div className="grid grid-cols-2 gap-3">
           {features.map((f) => {
