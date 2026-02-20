@@ -83,13 +83,11 @@ export default function DoctorProfilePage() {
           <Edit size={18} />
           تعديل البيانات
         </button>
-      </div>
 
-      {/* Logout Button */}
-      <div className="fixed bottom-20 left-0 right-0 max-w-md mx-auto px-4">
+        {/* Logout Button */}
         <button
           onClick={handleSignOut}
-          className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-bold text-base"
+          className="w-full py-4 bg-destructive text-destructive-foreground rounded-2xl font-bold text-base mb-6"
         >
           تسجيل الخروج
         </button>
