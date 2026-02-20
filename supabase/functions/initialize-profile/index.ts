@@ -70,16 +70,24 @@ Deno.serve(async (req) => {
 
     if (profileError) throw new Error(`Profile upsert failed: ${profileError.message}`);
 
-    // Insert the user role
-    const { error: roleError } = await admin
-      .from("user_roles")
-      .insert({ user_id: userId, role })
-      .select()
-      .maybeSingle();
+    // Insert the user role with retry
+    let roleError: any = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { error } = await admin
+        .from("user_roles")
+        .insert({ user_id: userId, role })
+        .select()
+        .maybeSingle();
 
-    if (roleError && !roleError.message.includes("already has a role")) {
-      throw new Error(`Role insert failed: ${roleError.message}`);
+      if (!error || error.message.includes("already has a role")) {
+        roleError = null;
+        break;
+      }
+      roleError = error;
+      if (attempt < 2) await sleep(1000);
     }
+
+    if (roleError) throw new Error(`Role insert failed: ${roleError.message}`);
 
     return new Response(
       JSON.stringify({ success: true }),
