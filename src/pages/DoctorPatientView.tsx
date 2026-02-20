@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import MobileLayout from "@/components/layout/MobileLayout";
+import DoctorLayout from "@/components/layout/DoctorLayout";
 import PageHeader from "@/components/layout/PageHeader";
 import SeverityBadge from "@/components/ui/SeverityBadge";
 import { toast } from "sonner";
@@ -61,7 +61,7 @@ export default function DoctorPatientView() {
   ] as const;
 
   return (
-    <MobileLayout showNav={false}>
+    <DoctorLayout showNav={false}>
       <PageHeader title={profile?.full_name || "ملف المريض"} />
       <div className="px-4 py-4">
         {/* Tabs */}
@@ -139,6 +139,6 @@ export default function DoctorPatientView() {
           </div>
         )}
       </div>
-    </MobileLayout>
+    </DoctorLayout>
   );
 }
