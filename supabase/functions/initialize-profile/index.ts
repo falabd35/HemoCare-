@@ -5,6 +5,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+async function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -30,13 +34,12 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Use service role to bypass RLS — client has no session during email verification
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // 1. Upsert the profile with all provided medical data
+    // Build profile payload
     const profilePayload: Record<string, any> = {
       user_id: userId,
       full_name: fullName,
@@ -49,20 +52,31 @@ Deno.serve(async (req) => {
     if (verificationStatus) profilePayload.verification_status = verificationStatus;
     if (verificationDocUrl) profilePayload.verification_doc_url = verificationDocUrl;
 
-    const { error: profileError } = await admin
-      .from("profiles")
-      .upsert(profilePayload, { onConflict: "user_id" });
+    // Retry upsert up to 3 times with delay to handle race condition
+    let profileError: any = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { error } = await admin
+        .from("profiles")
+        .upsert(profilePayload, { onConflict: "user_id" });
+      
+      if (!error) {
+        profileError = null;
+        break;
+      }
+      profileError = error;
+      // Wait before retrying
+      if (attempt < 2) await sleep(1000);
+    }
 
     if (profileError) throw new Error(`Profile upsert failed: ${profileError.message}`);
 
-    // 2. Insert the user role — ignore conflict if already inserted
+    // Insert the user role
     const { error: roleError } = await admin
       .from("user_roles")
       .insert({ user_id: userId, role })
       .select()
       .maybeSingle();
 
-    // Ignore "already has a role" error from validate_role_insert trigger
     if (roleError && !roleError.message.includes("already has a role")) {
       throw new Error(`Role insert failed: ${roleError.message}`);
     }
