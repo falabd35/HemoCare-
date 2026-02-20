@@ -185,6 +185,36 @@ export type Database = {
         }
         Relationships: []
       }
+      doctor_visits: {
+        Row: {
+          created_at: string
+          doctor_name: string | null
+          hospital_name: string | null
+          id: string
+          notes: string | null
+          user_id: string
+          visit_date: string
+        }
+        Insert: {
+          created_at?: string
+          doctor_name?: string | null
+          hospital_name?: string | null
+          id?: string
+          notes?: string | null
+          user_id: string
+          visit_date?: string
+        }
+        Update: {
+          created_at?: string
+          doctor_name?: string | null
+          hospital_name?: string | null
+          id?: string
+          notes?: string | null
+          user_id?: string
+          visit_date?: string
+        }
+        Relationships: []
+      }
       doses: {
         Row: {
           created_at: string
