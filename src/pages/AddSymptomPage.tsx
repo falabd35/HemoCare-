@@ -6,13 +6,13 @@ import PageHeader from "@/components/layout/PageHeader";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Droplet, SwatchBook, Bone, PersonStanding, CheckCircle2, Calendar, Clock } from "lucide-react";
+import { Droplet, CircleDot, Hand, PersonStanding, CheckCircle2, Calendar, Clock } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 
 const symptomOptions = [
   { id: "نزيف", label: "نزيف", icon: Droplet },
-  { id: "تورم", label: "تورم", icon: SwatchBook },
-  { id: "ألم مفاصل", label: "ألم مفاصل", icon: Bone },
+  { id: "تورم", label: "تورم", icon: CircleDot },
+  { id: "ألم مفاصل", label: "ألم مفاصل", icon: Hand },
   { id: "سقوط / إصابة", label: "سقوط / إصابة", icon: PersonStanding },
 ];
 
