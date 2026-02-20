@@ -6,6 +6,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import SeverityBadge from "@/components/ui/SeverityBadge";
 import { useNavigate } from "react-router-dom";
 import { Footprints } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function ActivityListPage() {
   const { user } = useAuth();
@@ -27,8 +28,14 @@ export default function ActivityListPage() {
         {activities.length === 0 && (
           <p className="text-center text-muted-foreground py-8">لا توجد أنشطة مسجلة</p>
         )}
-        {activities.map((a) => (
-          <div key={a.id} className="bg-card rounded-xl p-4 border border-border flex items-center gap-3">
+        {activities.map((a, index) => (
+          <motion.div
+            key={a.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: index * 0.08 }}
+            className="bg-card rounded-xl p-4 border border-border flex items-center gap-3"
+          >
             <Footprints size={24} className="text-accent" />
             <div className="flex-1 text-right">
               <span className="text-sm font-semibold">{a.activity_type}</span>
@@ -38,7 +45,7 @@ export default function ActivityListPage() {
               <SeverityBadge severity={a.intensity} />
               <span className="text-xs text-muted-foreground block mt-1">{a.activity_date}</span>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </MobileLayout>
