@@ -110,7 +110,7 @@ export default function ProfilePage() {
 
           <button
             onClick={() => setShowVisitDialog(true)}
-            className="w-full py-3 bg-accent text-accent-foreground rounded-lg font-semibold text-sm flex items-center justify-center gap-2"
+            className="w-full py-3 bg-primary text-primary-foreground rounded-lg font-semibold text-sm flex items-center justify-center gap-2"
           >
             <Plus size={16} />
             إضافة زيارة جديدة
