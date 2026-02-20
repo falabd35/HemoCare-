@@ -45,9 +45,13 @@ function AppRoutes() {
   const { user, role, loading, signOut } = useAuth();
 
   // Sign out users who are authenticated but have no role
+  // Use a delay to avoid racing with role fetch
   useEffect(() => {
     if (!loading && user && !role) {
-      signOut();
+      const timeout = setTimeout(() => {
+        signOut();
+      }, 3000);
+      return () => clearTimeout(timeout);
     }
   }, [user, role, loading]);
 
