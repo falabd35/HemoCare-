@@ -5,13 +5,6 @@ import DoctorLayout from "@/components/layout/DoctorLayout";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 
-const statusStyle: Record<string, string> = {
-  حرج: "bg-red-100 text-red-600",
-  متابعة: "bg-yellow-100 text-yellow-700",
-  نشط: "bg-blue-100 text-primary",
-  مستقر: "bg-green-50 text-green-700",
-};
-
 export default function DoctorActivePatientsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -45,59 +38,43 @@ export default function DoctorActivePatientsPage() {
   return (
     <DoctorLayout>
       {/* Header */}
-      <div className="bg-white px-5 py-4 flex items-center justify-between border-b border-gray-100">
-        <button onClick={() => navigate(-1)} className="text-gray-500">
-          <ChevronLeft size={22} />
-        </button>
-        <h1 className="text-lg font-bold text-gray-800">المرضى النشطون</h1>
-        <div className="w-6" />
+      <div className="bg-card px-5 pt-6 pb-4 flex items-center justify-center relative">
+        <h1 className="text-xl font-bold text-foreground">المرضى النشطون</h1>
       </div>
 
-      <div className="px-4 py-4 space-y-3 pb-24">
+      <div className="px-4 pt-4 pb-24 space-y-3">
         {loading && (
-          <p className="text-center text-gray-400 py-8">جاري التحميل...</p>
+          <p className="text-center text-muted-foreground py-8">جاري التحميل...</p>
         )}
         {!loading && patients.length === 0 && (
           <div className="text-center py-12">
-            <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
               <span className="text-3xl">🏥</span>
             </div>
-            <p className="text-gray-400 text-sm">لا يوجد مرضى نشطون حالياً</p>
+            <p className="text-muted-foreground text-sm">لا يوجد مرضى نشطون حالياً</p>
           </div>
         )}
         {patients.map((p) => (
-          <div key={p.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-            <div className="flex items-start justify-between mb-3">
+          <div key={p.id} className="bg-card rounded-2xl p-5 border border-border">
+            <div className="text-right mb-1">
+              <p className="font-bold text-foreground text-base">{p.full_name}</p>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {p.hemophilia_type
+                  ? `هيموفيليا ${p.hemophilia_type}`
+                  : "نوع غير محدد"}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between mt-3">
+              <span className="text-xs font-semibold px-4 py-1.5 rounded-full bg-primary text-primary-foreground">
+                نشط
+              </span>
               <button
-                className="text-primary text-sm font-medium flex items-center gap-1"
+                className="text-primary text-sm font-semibold flex items-center gap-0.5"
                 onClick={() => navigate(`/doctor/patient/${p.user_id}`)}
               >
                 عرض البيانات
-                <ChevronLeft size={14} />
               </button>
-              <div className="text-right">
-                <p className="font-bold text-gray-800 text-base">{p.full_name}</p>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {p.hemophilia_type
-                    ? `هيموفيليا ${p.hemophilia_type}`
-                    : "نوع غير محدد"}
-                  {p.hemophilia_severity ? ` • ${p.hemophilia_severity}` : ""}
-                </p>
-                {p.age && (
-                  <p className="text-xs text-gray-400">العمر: {p.age} سنة</p>
-                )}
-              </div>
-            </div>
-
-            {/* Status badge */}
-            <div className="flex justify-start pt-3 border-t border-gray-50">
-              <span
-                className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                  statusStyle[p.case_status] || statusStyle["نشط"]
-                }`}
-              >
-                {p.case_status}
-              </span>
             </div>
           </div>
         ))}
