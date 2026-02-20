@@ -87,14 +87,15 @@ export default function AddSymptomPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1 text-center">شدة الأعراض:</label>
-                <input type="range" min="0" max="10" value={severity}
-                  onChange={(e) => setSeverity(parseInt(e.target.value))}
-                  className="w-full accent-destructive" />
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>خفيف</span>
-                  <span>شديد</span>
-                </div>
+                <label className="block text-sm font-semibold mb-1 text-center">شدة الألم (من 10)</label>
+                <p className="text-xs text-muted-foreground text-center mb-2">10 = صراخ من شدة الألم</p>
+                <input type="number" min="0" max="10" value={severity}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value);
+                    if (!isNaN(v) && v >= 0 && v <= 10) setSeverity(v);
+                  }}
+                  className="w-full px-4 py-3 rounded-lg border border-border bg-background text-sm text-center"
+                  placeholder="اكتب رقم من 0 إلى 10" />
               </div>
             </>
           )}
@@ -103,7 +104,7 @@ export default function AddSymptomPage() {
             <label className="block text-sm font-semibold mb-1 text-center">ملاحظات</label>
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-border bg-secondary text-sm resize-none h-20"
-              placeholder="اكتب أي تفاصيل إضافية هنا" />
+              placeholder="اوصف الألم الموجود..." />
           </div>
         </div>
 
