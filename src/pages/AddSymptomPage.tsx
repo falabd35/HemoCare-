@@ -6,14 +6,14 @@ import PageHeader from "@/components/layout/PageHeader";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Droplets, Snowflake, Accessibility, BoneIcon, FileText, CheckCircle2, Calendar, Clock } from "lucide-react";
+import { Droplet, SwatchBook, Bone, PersonStanding, CheckCircle2, Calendar, Clock } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 
 const symptomOptions = [
-  { id: "نزيف", label: "نزيف", icon: Droplets },
-  { id: "تورم", label: "تورم", icon: Snowflake },
-  { id: "ألم مفاصل", label: "ألم مفاصل", icon: BoneIcon },
-  { id: "سقوط / إصابة", label: "سقوط / إصابة", icon: Accessibility },
+  { id: "نزيف", label: "نزيف", icon: Droplet },
+  { id: "تورم", label: "تورم", icon: SwatchBook },
+  { id: "ألم مفاصل", label: "ألم مفاصل", icon: Bone },
+  { id: "سقوط / إصابة", label: "سقوط / إصابة", icon: PersonStanding },
 ];
 
 export default function AddSymptomPage() {
