@@ -3,7 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import DoctorLayout from "@/components/layout/DoctorLayout";
 import { useNavigate } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Plus, ChevronLeft } from "lucide-react";
 
 export default function DoctorAppointmentsPage() {
   const { user } = useAuth();
@@ -20,7 +20,6 @@ export default function DoctorAppointmentsPage() {
       .order("appointment_date", { ascending: true })
       .then(async ({ data }) => {
         if (data && data.length > 0) {
-          // Fetch patient names
           const patientIds = [...new Set(data.map((a) => a.patient_id))];
           const { data: profiles } = await supabase
             .from("profiles")
@@ -43,30 +42,32 @@ export default function DoctorAppointmentsPage() {
   return (
     <DoctorLayout>
       {/* Header */}
-      <div className="bg-white px-5 py-4 flex items-center justify-between border-b border-gray-100">
-        <button onClick={() => navigate(-1)} className="text-gray-500 text-xl">⇐</button>
-        <h1 className="text-lg font-bold text-gray-800">المواعيد</h1>
+      <div className="bg-card px-5 pt-6 pb-4 flex items-center justify-between">
+        <button onClick={() => navigate(-1)} className="text-muted-foreground">
+          <ChevronLeft size={22} />
+        </button>
+        <h1 className="text-xl font-bold text-foreground">المواعيد</h1>
         <div className="w-6" />
       </div>
 
-      <div className="px-4 py-4 space-y-3">
+      <div className="px-4 pt-4 pb-28 space-y-3">
         {loading && (
-          <p className="text-center text-gray-400 py-8">جاري التحميل...</p>
+          <p className="text-center text-muted-foreground py-8">جاري التحميل...</p>
         )}
         {!loading && appointments.length === 0 && (
-          <p className="text-center text-gray-400 py-8">لا توجد مواعيد</p>
+          <p className="text-center text-muted-foreground py-8">لا توجد مواعيد</p>
         )}
         {appointments.map((a) => (
           <div
             key={a.id}
-            className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100"
+            className="bg-card rounded-2xl p-5 border border-border"
           >
-            <div className="text-right">
-              <p className="font-bold text-gray-800">{a.patient_name}</p>
-              <p className="text-sm text-gray-500 mt-1">
+            <div className="text-center space-y-1">
+              <p className="font-bold text-foreground text-base">{a.patient_name}</p>
+              <p className="text-sm text-muted-foreground">
                 تاريخ الموعد: {a.appointment_date}
               </p>
-              <p className="text-sm text-gray-500">الحالة: {a.status}</p>
+              <p className="text-sm text-muted-foreground">الحالة: {a.status}</p>
             </div>
           </div>
         ))}
@@ -75,9 +76,9 @@ export default function DoctorAppointmentsPage() {
       {/* FAB */}
       <button
         onClick={() => navigate("/doctor/appointments/add")}
-        className="fixed bottom-24 left-5 w-12 h-12 bg-primary rounded-full flex items-center justify-center shadow-lg text-white z-40"
+        className="fixed bottom-24 left-5 w-14 h-14 bg-primary rounded-full flex items-center justify-center shadow-lg text-primary-foreground z-40"
       >
-        <Plus size={22} />
+        <Plus size={24} />
       </button>
     </DoctorLayout>
   );

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import DoctorLayout from "@/components/layout/DoctorLayout";
+import { ChevronLeft } from "lucide-react";
 
 export default function DoctorPatientDetailPage() {
   const { patientId } = useParams();
@@ -48,36 +49,38 @@ export default function DoctorPatientDetailPage() {
   return (
     <DoctorLayout showNav={true}>
       {/* Header */}
-      <div className="bg-white px-5 py-4 flex items-center justify-between border-b border-gray-100">
-        <button onClick={() => navigate(-1)} className="text-gray-500 text-xl">⇐</button>
-        <h1 className="text-lg font-bold text-gray-800">
+      <div className="bg-card px-5 pt-6 pb-4 flex items-center justify-between">
+        <button onClick={() => navigate(-1)} className="text-muted-foreground">
+          <ChevronLeft size={22} />
+        </button>
+        <h1 className="text-xl font-bold text-foreground">
           {profile?.full_name || "ملف المريض"}
         </h1>
         <div className="w-6" />
       </div>
 
-      <div className="px-4 py-4 space-y-3">
+      <div className="px-4 pt-4 pb-28 space-y-3">
         {/* Patient Data */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-          <h2 className="text-base font-bold text-gray-800 text-right mb-3">
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <h2 className="text-base font-bold text-foreground text-center mb-4">
             بيانات المريض
           </h2>
-          <div className="space-y-2 text-sm">
+          <div className="space-y-3 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-500">العمر</span>
-              <span className="font-medium text-gray-800">
+              <span className="text-muted-foreground">العمر</span>
+              <span className="font-medium text-foreground">
                 {profile?.age || "—"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">نوع الهيموفيليا</span>
-              <span className="font-medium text-gray-800">
+              <span className="text-muted-foreground">نوع الهيموفيليا</span>
+              <span className="font-medium text-foreground">
                 {profile?.hemophilia_type || "—"}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">الشدة</span>
-              <span className="font-medium text-gray-800">
+              <span className="text-muted-foreground">الشدة</span>
+              <span className="font-medium text-foreground">
                 {profile?.hemophilia_severity || "—"}
               </span>
             </div>
@@ -85,52 +88,52 @@ export default function DoctorPatientDetailPage() {
         </div>
 
         {/* Last Dose */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-          <h2 className="text-base font-bold text-gray-800 text-right mb-3">
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <h2 className="text-base font-bold text-foreground text-center mb-4">
             الجرعة الأخيرة
           </h2>
           {lastDose ? (
-            <div className="space-y-2 text-sm">
+            <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-500">تاريخ الجرعة</span>
-                <span className="font-medium text-gray-800">
+                <span className="text-muted-foreground">تاريخ الجرعة</span>
+                <span className="font-medium text-foreground">
                   {lastDose.dose_date}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">الكمية</span>
-                <span className="font-medium text-gray-800">
+                <span className="text-muted-foreground">الكمية</span>
+                <span className="font-medium text-foreground">
                   وحدة دولية {lastDose.quantity}
                 </span>
               </div>
             </div>
           ) : (
-            <p className="text-gray-400 text-sm text-right">لا توجد جرعات</p>
+            <p className="text-muted-foreground text-sm text-center">لا توجد جرعات</p>
           )}
         </div>
 
         {/* Last Bleeding */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-          <h2 className="text-base font-bold text-gray-800 text-right mb-3">
+        <div className="bg-card rounded-2xl p-5 border border-border">
+          <h2 className="text-base font-bold text-foreground text-center mb-4">
             آخر نزيف
           </h2>
           {lastBleeding ? (
-            <div className="space-y-2 text-sm">
+            <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-500">تاريخ النزيف</span>
-                <span className="font-medium text-gray-800">
+                <span className="text-muted-foreground">تاريخ النزيف</span>
+                <span className="font-medium text-foreground">
                   {lastBleeding.bleeding_date}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">الشدة</span>
-                <span className="font-medium text-gray-800">
+                <span className="text-muted-foreground">الشدة</span>
+                <span className="font-medium text-foreground">
                   {lastBleeding.severity}
                 </span>
               </div>
             </div>
           ) : (
-            <p className="text-gray-400 text-sm text-right">لا توجد نوبات نزيف</p>
+            <p className="text-muted-foreground text-sm text-center">لا توجد نوبات نزيف</p>
           )}
         </div>
       </div>
@@ -139,7 +142,7 @@ export default function DoctorPatientDetailPage() {
       <div className="fixed bottom-20 left-0 right-0 max-w-md mx-auto px-4">
         <button
           onClick={handleCall}
-          className="w-full py-4 bg-primary text-white rounded-2xl font-bold text-base"
+          className="w-full py-4 bg-primary text-primary-foreground rounded-2xl font-bold text-base"
         >
           الاتصال بالمريض
         </button>

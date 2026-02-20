@@ -15,7 +15,6 @@ export default function DoctorDashboard() {
   useEffect(() => {
     if (!user) return;
 
-    // Count assigned patients
     supabase
       .from("patient_doctor")
       .select("id", { count: "exact" })
@@ -23,7 +22,6 @@ export default function DoctorDashboard() {
       .eq("is_active", true)
       .then(({ count }) => setPatientCount(count || 0));
 
-    // Count today's appointments
     const today = new Date().toISOString().split("T")[0];
     supabase
       .from("appointments")
@@ -32,12 +30,12 @@ export default function DoctorDashboard() {
       .eq("appointment_date", today)
       .then(({ count }) => setTodayAppointments(count || 0));
 
-    // Count active cases (appointments with status قادمة)
     supabase
-      .from("appointments")
+      .from("patient_doctor")
       .select("id", { count: "exact" })
       .eq("doctor_id", user.id)
-      .eq("status", "قادمة")
+      .eq("is_active", true)
+      .eq("case_status", "نشط")
       .then(({ count }) => setActiveCases(count || 0));
   }, [user]);
 
@@ -45,19 +43,19 @@ export default function DoctorDashboard() {
     {
       label: "المرضى",
       value: patientCount,
-      icon: <Users size={28} className="text-primary" />,
+      icon: <Users size={24} className="text-primary" />,
       path: "/doctor/patients",
     },
     {
       label: "مواعيد اليوم",
       value: todayAppointments,
-      icon: <CalendarCheck size={28} className="text-primary" />,
+      icon: <CalendarCheck size={24} className="text-primary" />,
       path: "/doctor/appointments",
     },
     {
       label: "الحالات النشطة",
       value: activeCases,
-      icon: <Activity size={28} className="text-primary" />,
+      icon: <Activity size={24} className="text-primary" />,
       path: "/doctor/patients/active",
     },
   ];
@@ -65,27 +63,27 @@ export default function DoctorDashboard() {
   return (
     <DoctorLayout>
       {/* Header */}
-      <div className="bg-white px-5 py-4 flex items-center justify-between border-b border-gray-100">
-        <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-          <span className="text-white text-lg">❤️</span>
+      <div className="bg-card px-5 pt-6 pb-4 flex items-center justify-between">
+        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+          <span className="text-primary text-lg">🩺</span>
         </div>
-        <h1 className="text-lg font-bold text-gray-800">مرحبًا دكتور</h1>
+        <h1 className="text-xl font-bold text-foreground">مرحبًا دكتور</h1>
       </div>
 
-      {/* Stats */}
-      <div className="px-4 py-5 space-y-3">
+      {/* Stats Cards */}
+      <div className="px-4 pt-4 pb-6 space-y-3">
         {stats.map((stat) => (
           <button
             key={stat.label}
             onClick={() => navigate(stat.path)}
-            className="w-full bg-white rounded-2xl p-4 flex items-center justify-between shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+            className="w-full bg-card rounded-2xl p-5 flex items-center justify-between border border-border hover:shadow-sm transition-shadow"
           >
-            <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center">
               {stat.icon}
             </div>
             <div className="text-right">
-              <p className="text-base font-semibold text-gray-700">{stat.label}</p>
-              <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+              <p className="text-base font-semibold text-foreground">{stat.label}</p>
+              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
             </div>
           </button>
         ))}
