@@ -6,14 +6,15 @@ import PageHeader from "@/components/layout/PageHeader";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Droplet, Expand, Hand, PersonStanding, CheckCircle2, Calendar, Clock } from "lucide-react";
+import { CheckCircle2, Calendar, Clock } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
+import { BleedingIcon, SwellingIcon, JointPainIcon, FallIcon } from "@/components/icons/SymptomIcons";
 
 const symptomOptions = [
-  { id: "نزيف", label: "نزيف", icon: Droplet },
-  { id: "تورم", label: "تورم", icon: Expand },
-  { id: "ألم مفاصل", label: "ألم مفاصل", icon: Hand },
-  { id: "سقوط / إصابة", label: "سقوط / إصابة", icon: PersonStanding },
+  { id: "نزيف", label: "نزيف", Icon: BleedingIcon },
+  { id: "تورم", label: "تورم", Icon: SwellingIcon },
+  { id: "ألم مفاصل", label: "ألم مفاصل", Icon: JointPainIcon },
+  { id: "سقوط / إصابة", label: "سقوط / إصابة", Icon: FallIcon },
 ];
 
 export default function AddSymptomPage() {
@@ -80,8 +81,8 @@ export default function AddSymptomPage() {
           </p>
           <div className="grid grid-cols-2 gap-3">
             {symptomOptions.map((opt, i) => {
-              const isSelected = selectedSymptom === opt.id;
-              const Icon = opt.icon;
+               const isSelected = selectedSymptom === opt.id;
+              const IconComp = opt.Icon;
               return (
                 <motion.button
                   key={opt.id}
@@ -102,8 +103,8 @@ export default function AddSymptomPage() {
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: i * 0.05 }}
                   >
-                    <Icon
-                      size={28}
+                    <IconComp
+                      size={32}
                       className={isSelected ? "text-primary" : "text-muted-foreground"}
                     />
                   </motion.div>
