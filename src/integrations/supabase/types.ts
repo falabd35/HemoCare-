@@ -311,6 +311,7 @@ export type Database = {
           nearest_hospital_name: string | null
           nearest_hospital_phone: string | null
           phone: string | null
+          professional_title: string | null
           specialty: string | null
           updated_at: string
           user_id: string
@@ -340,6 +341,7 @@ export type Database = {
           nearest_hospital_name?: string | null
           nearest_hospital_phone?: string | null
           phone?: string | null
+          professional_title?: string | null
           specialty?: string | null
           updated_at?: string
           user_id: string
@@ -369,6 +371,7 @@ export type Database = {
           nearest_hospital_name?: string | null
           nearest_hospital_phone?: string | null
           phone?: string | null
+          professional_title?: string | null
           specialty?: string | null
           updated_at?: string
           user_id?: string

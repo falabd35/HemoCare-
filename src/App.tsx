@@ -37,6 +37,7 @@ import DoctorPatientDetailPage from "./pages/DoctorPatientDetailPage";
 import DoctorAppointmentsPage from "./pages/DoctorAppointmentsPage";
 import DoctorAddAppointmentPage from "./pages/DoctorAddAppointmentPage";
 import DoctorAddPatientPage from "./pages/DoctorAddPatientPage";
+import DoctorProfileEditPage from "./pages/DoctorProfileEditPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -115,6 +116,11 @@ function AppRoutes() {
         <Route path="/doctor/profile" element={
           <ProtectedRoute requiredRole="doctor">
             <DoctorProfilePage />
+          </ProtectedRoute>
+        } />
+        <Route path="/doctor/profile/edit" element={
+          <ProtectedRoute requiredRole="doctor">
+            <DoctorProfileEditPage />
           </ProtectedRoute>
         } />
         <Route path="/doctor/patient/:patientId" element={
