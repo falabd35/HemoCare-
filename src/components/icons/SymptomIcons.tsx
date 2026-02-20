@@ -16,39 +16,50 @@ export const BleedingIcon = ({ size = 28, className }: IconProps) => (
 
 export const SwellingIcon = ({ size = 28, className }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
-    {/* Upper leg bone */}
-    <rect x="20" y="4" width="8" height="14" rx="4" fill="#D4A574" opacity="0.9"/>
-    {/* Lower leg bone */}
-    <rect x="20" y="30" width="8" height="14" rx="4" fill="#D4A574" opacity="0.9"/>
-    {/* Swollen knee joint */}
-    <ellipse cx="24" cy="24" rx="14" ry="10" fill="#F87171" opacity="0.3"/>
-    <ellipse cx="24" cy="24" rx="10" ry="7" fill="#EF4444" opacity="0.25"/>
-    <circle cx="24" cy="24" r="6" fill="#D4A574" opacity="0.9"/>
-    {/* Swelling indicators */}
-    <path d="M36 20L40 18" stroke="#F87171" strokeWidth="2" strokeLinecap="round"/>
-    <path d="M37 24L41 24" stroke="#F87171" strokeWidth="2" strokeLinecap="round"/>
-    <path d="M36 28L40 30" stroke="#F87171" strokeWidth="2" strokeLinecap="round"/>
+    {/* Leg outline upper */}
+    <path d="M19 4C19 4 18 10 18 14C18 16 19 18 21 18" stroke="#C4956A" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+    <path d="M29 4C29 4 30 10 30 14C30 16 29 18 27 18" stroke="#C4956A" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+    {/* Swollen knee area - puffy shape */}
+    <ellipse cx="24" cy="24" rx="13" ry="9" fill="#FCA5A5" opacity="0.35"/>
+    <ellipse cx="24" cy="24" rx="10" ry="7" fill="#F87171" opacity="0.3"/>
+    {/* Knee cap */}
+    <ellipse cx="24" cy="23" rx="5" ry="4" fill="#D4A574" opacity="0.9"/>
+    <ellipse cx="24" cy="22.5" rx="3" ry="2.5" fill="#E8C5A0" opacity="0.5"/>
+    {/* Leg outline lower */}
+    <path d="M21 30C19 30 18 32 18 34C18 38 19 44 19 44" stroke="#C4956A" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+    <path d="M27 30C29 30 30 32 30 34C30 38 29 44 29 44" stroke="#C4956A" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+    {/* Swelling pulse rings */}
+    <ellipse cx="24" cy="24" rx="16" ry="11" stroke="#F87171" strokeWidth="1" opacity="0.2" fill="none" strokeDasharray="3 3"/>
+    {/* Red hotspot dots */}
+    <circle cx="14" cy="22" r="1.5" fill="#EF4444" opacity="0.5"/>
+    <circle cx="34" cy="22" r="1.5" fill="#EF4444" opacity="0.5"/>
+    <circle cx="15" cy="26" r="1" fill="#EF4444" opacity="0.4"/>
+    <circle cx="33" cy="26" r="1" fill="#EF4444" opacity="0.4"/>
   </svg>
 );
 
 export const JointPainIcon = ({ size = 28, className }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
-    {/* Bone upper */}
-    <rect x="20" y="4" width="8" height="14" rx="4" fill="#D4A574" opacity="0.9"/>
-    {/* Joint */}
-    <circle cx="24" cy="24" r="7" fill="#D4A574" opacity="0.9"/>
-    <circle cx="24" cy="24" r="4" fill="#C4956A" opacity="0.7"/>
-    {/* Bone lower */}
-    <rect x="20" y="30" width="8" height="14" rx="4" fill="#D4A574" opacity="0.9"/>
-    {/* Pain lightning bolts */}
-    <path d="M10 16L14 22L10 22L15 30" stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-    <path d="M38 16L34 22L38 22L33 30" stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-    {/* Pain circles */}
-    <circle cx="8" cy="24" r="2" fill="#EF4444" opacity="0.6"/>
-    <circle cx="40" cy="24" r="2" fill="#EF4444" opacity="0.6"/>
+    {/* Upper bone with rounded ends */}
+    <path d="M20 4C18 4 17 6 17 8C17 10 19 11 20 12L20 16C20 16 22 18 24 18C26 18 28 16 28 16L28 12C29 11 31 10 31 8C31 6 30 4 28 4" fill="#E8C5A0" stroke="#C4956A" strokeWidth="1.5"/>
+    {/* Joint gap with cartilage */}
+    <ellipse cx="24" cy="24" rx="7" ry="4" fill="#D4A574" opacity="0.8"/>
+    <ellipse cx="24" cy="24" rx="4" ry="2.5" fill="#C4956A" opacity="0.6"/>
+    {/* Lower bone with rounded ends */}
+    <path d="M20 44C18 44 17 42 17 40C17 38 19 37 20 36L20 32C20 32 22 30 24 30C26 30 28 32 28 32L28 36C29 37 31 38 31 40C31 42 30 44 28 44" fill="#E8C5A0" stroke="#C4956A" strokeWidth="1.5"/>
+    {/* Pain zigzag bolts */}
+    <path d="M8 18L12 22L8 24L13 28" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    <path d="M40 18L36 22L40 24L35 28" stroke="#EF4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    {/* Small pain stars */}
+    <circle cx="6" cy="23" r="1.5" fill="#FBBF24" opacity="0.7"/>
+    <circle cx="42" cy="23" r="1.5" fill="#FBBF24" opacity="0.7"/>
+    {/* Radiating pain lines */}
+    <line x1="14" y1="20" x2="12" y2="18" stroke="#FBBF24" strokeWidth="1.5" strokeLinecap="round" opacity="0.5"/>
+    <line x1="14" y1="28" x2="12" y2="30" stroke="#FBBF24" strokeWidth="1.5" strokeLinecap="round" opacity="0.5"/>
+    <line x1="34" y1="20" x2="36" y2="18" stroke="#FBBF24" strokeWidth="1.5" strokeLinecap="round" opacity="0.5"/>
+    <line x1="34" y1="28" x2="36" y2="30" stroke="#FBBF24" strokeWidth="1.5" strokeLinecap="round" opacity="0.5"/>
   </svg>
 );
-
 export const FallIcon = ({ size = 28, className }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
     {/* Head */}
