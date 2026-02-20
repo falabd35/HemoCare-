@@ -5,52 +5,51 @@ import MobileLayout from "@/components/layout/MobileLayout";
 import PageHeader from "@/components/layout/PageHeader";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Activity, FileText, AlertTriangle, ChevronLeft, Thermometer } from "lucide-react";
+import { motion } from "framer-motion";
+import { Droplets, Snowflake, Accessibility, BoneIcon, FileText, CheckCircle2, Calendar, Clock } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
 
-const painLocations = ["ركبة", "كاحل", "كوع", "كتف", "فخذ", "ذراع", "أخرى"];
-const symptomTypes = ["ألم", "تورم", "تصلب", "خدر", "أخرى"];
+const symptomOptions = [
+  { id: "نزيف", label: "نزيف", icon: Droplets },
+  { id: "تورم", label: "تورم", icon: Snowflake },
+  { id: "ألم مفاصل", label: "ألم مفاصل", icon: BoneIcon },
+  { id: "سقوط / إصابة", label: "سقوط / إصابة", icon: Accessibility },
+];
 
 export default function AddSymptomPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [hasPain, setHasPain] = useState(true);
-  const [painLocation, setPainLocation] = useState("ركبة");
-  const [symptomType, setSymptomType] = useState("تورم");
+  const [selectedSymptom, setSelectedSymptom] = useState("نزيف");
   const [severity, setSeverity] = useState(5);
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
-  const [pastSymptoms, setPastSymptoms] = useState<any[]>([]);
-
-  useEffect(() => {
-    if (user) {
-      supabase.from("symptoms").select("*").eq("user_id", user.id)
-        .order("log_date", { ascending: false }).limit(5)
-        .then(({ data }) => setPastSymptoms(data || []));
-    }
-  }, [user]);
+  const [saved, setSaved] = useState(false);
+  const [logDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [logTime] = useState(() => {
+    const now = new Date();
+    return now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  });
 
   const handleSave = async () => {
     if (!user) return;
     setLoading(true);
     const { error } = await supabase.from("symptoms").insert({
       user_id: user.id,
-      has_pain: hasPain,
-      pain_location: hasPain ? painLocation : null,
-      symptom_type: hasPain ? symptomType : null,
-      severity: hasPain ? severity : 0,
+      has_pain: true,
+      pain_location: null,
+      symptom_type: selectedSymptom,
+      severity,
       notes: notes || null,
-      log_date: new Date().toISOString().split("T")[0],
+      log_date: logDate,
     });
     setLoading(false);
-    if (error) toast.error("حدث خطأ");
-    else { toast.success("تم حفظ الأعراض"); navigate("/symptoms"); }
-  };
-
-  const getSeverityLabel = (s: number) => {
-    if (s >= 7) return "حاد";
-    if (s >= 4) return "متوسط";
-    return "خفيف";
+    if (error) {
+      toast.error("حدث خطأ");
+    } else {
+      setSaved(true);
+      toast.success("تم حفظ السجل");
+      setTimeout(() => navigate("/symptoms"), 1200);
+    }
   };
 
   const getSeverityColor = (s: number) => {
@@ -59,197 +58,180 @@ export default function AddSymptomPage() {
     return "text-[hsl(145,60%,42%)]";
   };
 
-  const getSeverityBg = (s: number) => {
-    if (s >= 7) return "bg-destructive/10 border-destructive/30";
-    if (s >= 4) return "bg-[hsl(35,90%,55%)]/10 border-[hsl(35,90%,55%)]/30";
-    return "bg-[hsl(145,60%,42%)]/10 border-[hsl(145,60%,42%)]/30";
+  const cardVariants = {
+    idle: { scale: 1, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" },
+    selected: { scale: 1.02, boxShadow: "0 4px 12px rgba(26,75,132,0.15)" },
+    tap: { scale: 0.95 },
   };
 
   return (
     <MobileLayout showNav={false}>
-      <PageHeader title="الأعراض اليومية" subtitle="سجل حالتك الصحية اليوم" />
-      <div className="px-4 py-6 space-y-4 pb-8">
-        {/* Pain Toggle */}
+      <PageHeader title="سجل الأعراض اليومية" />
+
+      <div className="px-4 py-5 space-y-6 pb-8">
+        {/* Symptom Type Selection */}
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="bg-card rounded-2xl p-5 border border-border shadow-sm"
         >
-          <div className="flex items-center gap-2 justify-center mb-3">
-            <AlertTriangle size={18} className="text-primary" />
-            <label className="text-sm font-bold text-foreground">هل يوجد ألم اليوم؟</label>
-          </div>
-          <div className="flex gap-3 justify-center">
-            <button onClick={() => setHasPain(true)}
-              className={`px-10 py-2.5 rounded-xl text-sm font-bold border-2 transition-all duration-200 ${
-                hasPain
-                  ? "border-destructive bg-destructive text-destructive-foreground shadow-md scale-105"
-                  : "border-border bg-background text-muted-foreground hover:border-muted-foreground"
-              }`}>نعم</button>
-            <button onClick={() => setHasPain(false)}
-              className={`px-10 py-2.5 rounded-xl text-sm font-bold border-2 transition-all duration-200 ${
-                !hasPain
-                  ? "border-[hsl(145,60%,42%)] bg-[hsl(145,60%,42%)] text-white shadow-md scale-105"
-                  : "border-border bg-background text-muted-foreground hover:border-muted-foreground"
-              }`}>لا</button>
+          <p className="text-sm font-bold text-foreground text-center mb-4">
+            ما هو العرض الذي تشعر به؟
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {symptomOptions.map((opt, i) => {
+              const isSelected = selectedSymptom === opt.id;
+              const Icon = opt.icon;
+              return (
+                <motion.button
+                  key={opt.id}
+                  variants={cardVariants}
+                  initial="idle"
+                  animate={isSelected ? "selected" : "idle"}
+                  whileTap="tap"
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setSelectedSymptom(opt.id)}
+                  className={`flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 transition-colors duration-200 ${
+                    isSelected
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-card"
+                  }`}
+                >
+                  <motion.div
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: i * 0.05 }}
+                  >
+                    <Icon
+                      size={28}
+                      className={isSelected ? "text-primary" : "text-muted-foreground"}
+                    />
+                  </motion.div>
+                  <span
+                    className={`text-sm font-semibold ${
+                      isSelected ? "text-primary" : "text-foreground"
+                    }`}
+                  >
+                    {opt.label}
+                  </span>
+                </motion.button>
+              );
+            })}
           </div>
         </motion.div>
 
-        <AnimatePresence>
-          {hasPain && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="space-y-4 overflow-hidden"
+        {/* Severity Slider */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
+          className="bg-card rounded-2xl p-5 border border-border"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-sm font-bold text-foreground">شدة الألم</span>
+            <span
+              className={`text-xs font-bold px-3 py-1 rounded-full ${
+                severity >= 7
+                  ? "bg-destructive/10 text-destructive"
+                  : severity >= 4
+                  ? "bg-[hsl(35,90%,55%)]/10 text-[hsl(35,90%,55%)]"
+                  : "bg-[hsl(145,60%,42%)]/10 text-[hsl(145,60%,42%)]"
+              }`}
             >
-              {/* Pain Location */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 }}
-                className="bg-card rounded-2xl p-5 border border-border shadow-sm"
-              >
-                <div className="flex items-center gap-2 justify-center mb-3">
-                  <MapPin size={18} className="text-accent" />
-                  <label className="text-sm font-bold text-foreground">مكان الألم</label>
-                </div>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {painLocations.map(l => (
-                    <button key={l} onClick={() => setPainLocation(l)}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold border-2 transition-all duration-200 ${
-                        painLocation === l
-                          ? "border-primary bg-primary text-primary-foreground shadow-sm scale-105"
-                          : "border-border bg-background text-foreground hover:border-primary/50"
-                      }`}>{l}</button>
-                  ))}
-                </div>
-              </motion.div>
+              {severity} / 10
+            </span>
+          </div>
 
-              {/* Symptom Type */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.15 }}
-                className="bg-card rounded-2xl p-5 border border-border shadow-sm"
-              >
-                <div className="flex items-center gap-2 justify-center mb-3">
-                  <Activity size={18} className="text-accent" />
-                  <label className="text-sm font-bold text-foreground">نوع الأعراض</label>
-                </div>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {symptomTypes.map(t => (
-                    <button key={t} onClick={() => setSymptomType(t)}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold border-2 transition-all duration-200 ${
-                        symptomType === t
-                          ? "border-primary bg-primary text-primary-foreground shadow-sm scale-105"
-                          : "border-border bg-background text-foreground hover:border-primary/50"
-                      }`}>{t}</button>
-                  ))}
-                </div>
-              </motion.div>
+          <Slider
+            value={[severity]}
+            onValueChange={(v) => setSeverity(v[0])}
+            min={0}
+            max={10}
+            step={1}
+            className="my-3"
+          />
 
-              {/* Severity */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 }}
-                className="bg-card rounded-2xl p-5 border border-border shadow-sm"
-              >
-                <div className="flex items-center gap-2 justify-center mb-1">
-                  <Thermometer size={18} className="text-accent" />
-                  <label className="text-sm font-bold text-foreground">شدة الألم</label>
-                </div>
-                <p className="text-xs text-muted-foreground text-center mb-4">
-                  من 0 (لا ألم) إلى 10 (صراخ من شدة الألم)
-                </p>
-                <div className="flex justify-center gap-1.5 mb-3">
-                  {Array.from({ length: 11 }, (_, i) => (
-                    <button key={i} onClick={() => setSeverity(i)}
-                      className={`w-8 h-8 rounded-lg text-xs font-bold transition-all duration-200 border ${
-                        severity === i
-                          ? `${getSeverityBg(i)} ${getSeverityColor(i)} border-2 scale-110 shadow-sm`
-                          : "border-border bg-background text-muted-foreground hover:bg-muted"
-                      }`}>
-                      {i}
-                    </button>
-                  ))}
-                </div>
-                <div className="text-center">
-                  <span className={`text-sm font-bold ${getSeverityColor(severity)}`}>
-                    {getSeverityLabel(severity)} ({severity}/10)
-                  </span>
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          <div className="flex justify-between mt-2">
+            <p className="text-xs text-muted-foreground">شديد جداً</p>
+            <p className="text-xs text-muted-foreground">خفيف جداً</p>
+          </div>
+        </motion.div>
+
+        {/* Date & Time */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.15 }}
+          className="grid grid-cols-2 gap-3"
+        >
+          <div className="bg-card rounded-2xl p-4 border border-border text-center">
+            <p className="text-xs font-bold text-foreground mb-2">التاريخ</p>
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Calendar size={16} className="text-primary" />
+              <span>{new Date(logDate).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" })}</span>
+            </div>
+          </div>
+          <div className="bg-card rounded-2xl p-4 border border-border text-center">
+            <p className="text-xs font-bold text-foreground mb-2">الوقت</p>
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Clock size={16} className="text-primary" />
+              <span>{logTime}</span>
+            </div>
+          </div>
+        </motion.div>
 
         {/* Notes */}
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: hasPain ? 0.25 : 0.1 }}
-          className="bg-card rounded-2xl p-5 border border-border shadow-sm"
+          transition={{ duration: 0.3, delay: 0.2 }}
         >
-          <div className="flex items-center gap-2 justify-center mb-3">
-            <FileText size={18} className="text-accent" />
-            <label className="text-sm font-bold text-foreground">ملاحظات</label>
-          </div>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 text-sm resize-none h-24 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-            placeholder="اوصف الألم الموجود..." />
+          <p className="text-sm font-bold text-foreground text-center mb-3">ملاحظات إضافية</p>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="w-full px-4 py-3 rounded-2xl border border-border bg-card text-sm resize-none h-28 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+            placeholder="اكتب أي ملاحظات إضافية هنا..."
+          />
         </motion.div>
 
         {/* Save Button */}
         <motion.button
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: hasPain ? 0.3 : 0.15 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={handleSave} disabled={loading}
-          className="w-full py-3.5 bg-primary text-primary-foreground rounded-2xl font-bold text-sm disabled:opacity-50 shadow-lg hover:shadow-xl transition-shadow"
+          transition={{ duration: 0.3, delay: 0.25 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={handleSave}
+          disabled={loading || saved}
+          className={`w-full py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-300 ${
+            saved
+              ? "bg-[hsl(145,60%,42%)] text-white"
+              : "bg-primary text-primary-foreground shadow-lg hover:shadow-xl"
+          } disabled:opacity-70`}
         >
-          {loading ? "جاري الحفظ..." : "💾 حفظ الأعراض"}
+          {saved ? (
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              className="flex items-center gap-2"
+            >
+              <CheckCircle2 size={20} /> تم الحفظ بنجاح
+            </motion.span>
+          ) : loading ? (
+            <span className="flex items-center gap-2">
+              <motion.span
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+                className="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
+              />
+              جاري الحفظ...
+            </span>
+          ) : (
+            <>
+              <CheckCircle2 size={18} /> حفظ السجل اليومي
+            </>
+          )}
         </motion.button>
-
-        {/* Past Symptoms */}
-        {pastSymptoms.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-          >
-            <h3 className="text-sm font-bold text-center mt-4 mb-3 text-muted-foreground">سجل الأعراض السابقة</h3>
-            <div className="space-y-2.5">
-              {pastSymptoms.map((s, index) => (
-                <motion.div
-                  key={s.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + index * 0.06 }}
-                  className="bg-card rounded-xl p-3.5 border border-border flex items-center justify-between shadow-sm"
-                >
-                  <ChevronLeft size={16} className="text-muted-foreground" />
-                  <div className="text-right flex-1">
-                    <div className="flex items-center gap-2 justify-end">
-                      <span className="text-sm font-semibold">
-                        {s.symptom_type ? `${s.symptom_type} ${getSeverityLabel(s.severity)}` : "لا يوجد أعراض"}
-                        {s.pain_location ? ` – ${s.pain_location}` : ""}
-                      </span>
-                      <span className={`w-2.5 h-2.5 rounded-full ${
-                        s.severity >= 7 ? "bg-destructive" : s.severity >= 4 ? "bg-[hsl(35,90%,55%)]" : "bg-[hsl(145,60%,42%)]"
-                      }`} />
-                    </div>
-                    <span className="text-xs text-muted-foreground">{s.log_date}</span>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        )}
       </div>
     </MobileLayout>
   );
