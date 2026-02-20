@@ -24,6 +24,7 @@ interface PendingRequest {
   id: string;
   doctor_id: string;
   doctor_name: string;
+  doctor_title?: string;
   doctor_specialty?: string;
 }
 
@@ -45,15 +46,17 @@ export default function PatientHome() {
       const doctorIds = requests.map((r) => r.doctor_id);
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("user_id, full_name, specialty")
+        .select("user_id, full_name, specialty, professional_title")
         .in("user_id", doctorIds);
 
       const enriched = requests.map((r) => {
         const profile = profiles?.find((p) => p.user_id === r.doctor_id);
+        const title = (profile as any)?.professional_title || "دكتور";
         return {
           id: r.id,
           doctor_id: r.doctor_id,
           doctor_name: profile?.full_name || "طبيب",
+          doctor_title: title,
           doctor_specialty: profile?.specialty || undefined,
         };
       });
@@ -86,12 +89,13 @@ export default function PatientHome() {
             // Fetch doctor name for the notification
             const { data: profile } = await supabase
               .from("profiles")
-              .select("full_name, specialty")
+              .select("full_name, specialty, professional_title")
               .eq("user_id", payload.new.doctor_id)
               .single();
 
+            const title = (profile as any)?.professional_title || "دكتور";
             const doctorName = profile?.full_name || "طبيب";
-            toast(`📩 طلب ربط جديد من ${doctorName}`, {
+            toast(`📩 طلب ربط جديد من ${title}/ ${doctorName}`, {
               description: "يريد هذا الطبيب متابعة حالتك الصحية",
               duration: 6000,
             });
@@ -147,7 +151,7 @@ export default function PatientHome() {
                   </div>
                   <div className="text-right flex-1">
                     <p className="font-bold text-gray-800 text-sm">طلب ربط من طبيب</p>
-                    <p className="text-sm text-gray-700 font-semibold">{req.doctor_name}</p>
+                    <p className="text-sm text-gray-700 font-semibold">{req.doctor_title}/ {req.doctor_name}</p>
                     {req.doctor_specialty && (
                       <p className="text-xs text-gray-500">{req.doctor_specialty}</p>
                     )}
