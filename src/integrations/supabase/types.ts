@@ -333,6 +333,7 @@ export type Database = {
           emergency_contact_phone: string | null
           emergency_contact_relation: string | null
           full_name: string
+          has_joint_replacement: boolean | null
           hemophilia_severity: string | null
           hemophilia_type: string | null
           id: string
@@ -342,6 +343,8 @@ export type Database = {
           nearest_hospital_phone: string | null
           phone: string | null
           professional_title: string | null
+          replaced_joint: string | null
+          replaced_joint_other: string | null
           specialty: string | null
           updated_at: string
           user_id: string
@@ -363,6 +366,7 @@ export type Database = {
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
           full_name?: string
+          has_joint_replacement?: boolean | null
           hemophilia_severity?: string | null
           hemophilia_type?: string | null
           id?: string
@@ -372,6 +376,8 @@ export type Database = {
           nearest_hospital_phone?: string | null
           phone?: string | null
           professional_title?: string | null
+          replaced_joint?: string | null
+          replaced_joint_other?: string | null
           specialty?: string | null
           updated_at?: string
           user_id: string
@@ -393,6 +399,7 @@ export type Database = {
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
           full_name?: string
+          has_joint_replacement?: boolean | null
           hemophilia_severity?: string | null
           hemophilia_type?: string | null
           id?: string
@@ -402,6 +409,8 @@ export type Database = {
           nearest_hospital_phone?: string | null
           phone?: string | null
           professional_title?: string | null
+          replaced_joint?: string | null
+          replaced_joint_other?: string | null
           specialty?: string | null
           updated_at?: string
           user_id?: string

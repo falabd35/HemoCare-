@@ -15,7 +15,9 @@ export default function ProfileEditPage() {
     assigned_doctor_name: "", assigned_doctor_specialty: "", assigned_doctor_phone: "",
     emergency_contact_name: "", emergency_contact_phone: "", emergency_contact_relation: "",
     nearest_hospital_name: "", nearest_hospital_address: "", nearest_hospital_phone: "",
+    has_joint_replacement: false, replaced_joint: "", replaced_joint_other: "",
   });
+  const [hasJointReplacement, setHasJointReplacement] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -23,6 +25,8 @@ export default function ProfileEditPage() {
       supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle()
         .then(({ data }) => {
           if (data) {
+            const jr = !!(data as any).has_joint_replacement;
+            setHasJointReplacement(jr);
             setForm({
               full_name: data.full_name || "",
               age: data.age?.toString() || "",
@@ -40,6 +44,9 @@ export default function ProfileEditPage() {
               nearest_hospital_name: data.nearest_hospital_name || "",
               nearest_hospital_address: data.nearest_hospital_address || "",
               nearest_hospital_phone: data.nearest_hospital_phone || "",
+              has_joint_replacement: jr,
+              replaced_joint: (data as any).replaced_joint || "",
+              replaced_joint_other: (data as any).replaced_joint_other || "",
             });
           }
         });
@@ -73,7 +80,10 @@ export default function ProfileEditPage() {
       ...form,
       age: form.age ? parseInt(form.age) : null,
       weight: form.weight ? parseFloat(form.weight) : null,
-    }).eq("user_id", user.id);
+      has_joint_replacement: hasJointReplacement,
+      replaced_joint: hasJointReplacement ? form.replaced_joint : null,
+      replaced_joint_other: hasJointReplacement && form.replaced_joint === "أخرى" ? form.replaced_joint_other : null,
+    } as any).eq("user_id", user.id);
     setLoading(false);
     if (error) toast.error("حدث خطأ في حفظ البيانات");
     else { toast.success("تم الحفظ بنجاح"); navigate("/profile"); }
@@ -130,6 +140,51 @@ export default function ProfileEditPage() {
           <label className="block text-sm font-medium mb-1">رقم الهاتف</label>
           <input type="tel" value={form.phone} onChange={e => handleFieldChange("phone", e.target.value)} className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" />
         </div>
+
+        <h3 className="text-base font-bold pt-2">استبدال المفاصل</h3>
+        <div className="flex items-center gap-3">
+          <label className="block text-sm font-medium">هل قمت بعملية استبدال مفصل؟</label>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => { setHasJointReplacement(true); setForm(prev => ({ ...prev, has_joint_replacement: true })); }}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold border-2 transition-colors ${hasJointReplacement ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground"}`}>
+              نعم
+            </button>
+            <button type="button" onClick={() => { setHasJointReplacement(false); setForm(prev => ({ ...prev, has_joint_replacement: false, replaced_joint: "", replaced_joint_other: "" })); }}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold border-2 transition-colors ${!hasJointReplacement ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground"}`}>
+              لا
+            </button>
+          </div>
+        </div>
+        {hasJointReplacement && (
+          <>
+            <div>
+              <label className="block text-sm font-medium mb-1">أي مفصل تم استبداله؟</label>
+              <select value={form.replaced_joint} onChange={(e) => handleFieldChange("replaced_joint", e.target.value)}
+                className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm">
+                <option value="">اختر المفصل</option>
+                <option value="الركبة اليمنى">الركبة اليمنى</option>
+                <option value="الركبة اليسرى">الركبة اليسرى</option>
+                <option value="الورك الأيمن">الورك الأيمن</option>
+                <option value="الورك الأيسر">الورك الأيسر</option>
+                <option value="الكتف الأيمن">الكتف الأيمن</option>
+                <option value="الكتف الأيسر">الكتف الأيسر</option>
+                <option value="الكوع الأيمن">الكوع الأيمن</option>
+                <option value="الكوع الأيسر">الكوع الأيسر</option>
+                <option value="الكاحل الأيمن">الكاحل الأيمن</option>
+                <option value="الكاحل الأيسر">الكاحل الأيسر</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            {form.replaced_joint === "أخرى" && (
+              <div>
+                <label className="block text-sm font-medium mb-1">اكتب اسم المفصل</label>
+                <input type="text" value={form.replaced_joint_other} onChange={e => handleFieldChange("replaced_joint_other", e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg border border-border bg-card text-sm" placeholder="مثال: مفصل الإبهام" />
+              </div>
+            )}
+          </>
+        )}
+
         <h3 className="text-base font-bold pt-2">الطبيب المعالج</h3>
         <div>
           <label className="block text-sm font-medium mb-1">اسم الطبيب</label>
