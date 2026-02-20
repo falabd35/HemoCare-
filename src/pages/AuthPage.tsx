@@ -19,7 +19,7 @@ export default function AuthPage() {
     try {
       await signIn(email, password);
       toast.success("تم تسجيل الدخول بنجاح");
-      navigate("/");
+      // Don't navigate here — let AppRoutes handle redirect based on role
     } catch (err: any) {
       // Surface a clear message if email is not confirmed yet
       if (err.message?.toLowerCase().includes("email not confirmed")) {
