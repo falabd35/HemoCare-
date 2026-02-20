@@ -92,8 +92,8 @@ export default function AddSymptomPage() {
                   onChange={(e) => setSeverity(parseInt(e.target.value))}
                   className="w-full accent-destructive" />
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>شديد</span>
                   <span>خفيف</span>
+                  <span>شديد</span>
                 </div>
               </div>
             </>
