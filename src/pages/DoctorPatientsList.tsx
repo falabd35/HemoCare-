@@ -1,22 +1,29 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import DoctorLayout from "@/components/layout/DoctorLayout";
 import { useNavigate } from "react-router-dom";
-import { Plus, ChevronLeft } from "lucide-react";
+import { Plus, Search, Filter } from "lucide-react";
 
 const statusStyle: Record<string, string> = {
-  حرج: "bg-red-100 text-red-600",
+  حرج: "bg-destructive/10 text-destructive",
   متابعة: "bg-yellow-100 text-yellow-700",
-  نشط: "bg-blue-100 text-primary",
+  نشط: "bg-primary/10 text-primary",
   مستقر: "bg-green-50 text-green-700",
 };
+
+const statusOptions = ["الكل", "مستقر", "نشط", "متابعة", "حرج"];
+const typeOptions = ["الكل", "A", "B"];
 
 export default function DoctorPatientsList() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [patients, setPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("الكل");
+  const [typeFilter, setTypeFilter] = useState("الكل");
+  const [showFilters, setShowFilters] = useState(false);
 
   const fetchPatients = async () => {
     if (!user) return;
@@ -49,41 +56,115 @@ export default function DoctorPatientsList() {
     fetchPatients();
   }, [user]);
 
+  const filtered = useMemo(() => {
+    return patients.filter((p) => {
+      const matchesSearch = !search || p.full_name?.includes(search);
+      const matchesStatus = statusFilter === "الكل" || p.case_status === statusFilter;
+      const matchesType = typeFilter === "الكل" || p.hemophilia_type === typeFilter;
+      return matchesSearch && matchesStatus && matchesType;
+    });
+  }, [patients, search, statusFilter, typeFilter]);
+
   return (
     <DoctorLayout>
       {/* Header */}
-      <div className="bg-card px-5 pt-6 pb-4 flex items-center justify-between">
-        <button onClick={() => navigate(-1)} className="text-muted-foreground">
-          <ChevronLeft size={22} />
-        </button>
-        <h1 className="text-xl font-bold text-foreground">المرضى</h1>
-        <div className="w-6" />
+      <div className="bg-card px-5 pt-6 pb-4">
+        <h1 className="text-xl font-bold text-foreground text-center">المرضى</h1>
       </div>
 
-      <div className="px-4 pt-4 pb-28 space-y-3">
+      {/* Search & Filter */}
+      <div className="px-4 pt-3 space-y-3">
+        <div className="flex gap-2">
+          <div className="flex-1 relative">
+            <Search size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="بحث باسم المريض..."
+              className="w-full pr-10 pl-4 py-3 bg-card border border-border rounded-xl text-sm text-right focus:outline-none focus:border-primary"
+            />
+          </div>
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-colors ${
+              showFilters ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground"
+            }`}
+          >
+            <Filter size={18} />
+          </button>
+        </div>
+
+        {showFilters && (
+          <div className="bg-card rounded-xl border border-border p-4 space-y-3">
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground mb-2 text-right">الحالة</p>
+              <div className="flex flex-wrap gap-2 justify-end">
+                {statusOptions.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => setStatusFilter(s)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                      statusFilter === s
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground mb-2 text-right">نوع الهيموفيليا</p>
+              <div className="flex flex-wrap gap-2 justify-end">
+                {typeOptions.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setTypeFilter(t)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                      typeFilter === t
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {t === "الكل" ? t : `هيموفيليا ${t}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="px-4 pt-3 pb-28 space-y-3">
         {loading && (
           <p className="text-center text-muted-foreground py-8">جاري التحميل...</p>
         )}
-        {!loading && patients.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="text-center py-12">
             <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
               <span className="text-3xl">👥</span>
             </div>
-            <p className="text-muted-foreground mb-4 text-sm">لا يوجد مرضى مسجلون</p>
-            <button
-              onClick={() => navigate("/doctor/patients/add")}
-              className="px-6 py-3 bg-primary text-primary-foreground rounded-xl text-sm font-semibold"
-            >
-              إضافة مريض
-            </button>
+            <p className="text-muted-foreground mb-4 text-sm">
+              {patients.length === 0 ? "لا يوجد مرضى مسجلون" : "لا يوجد نتائج مطابقة"}
+            </p>
+            {patients.length === 0 && (
+              <button
+                onClick={() => navigate("/doctor/patients/add")}
+                className="px-6 py-3 bg-primary text-primary-foreground rounded-xl text-sm font-semibold"
+              >
+                إضافة مريض
+              </button>
+            )}
           </div>
         )}
-        {patients.map((p) => (
+        {filtered.map((p) => (
           <div key={p.id} className="bg-card rounded-2xl p-5 border border-border">
             <div className="text-right mb-1">
               <p className="font-bold text-foreground text-base">{p.full_name}</p>
               <p className="text-sm text-muted-foreground mt-0.5">
-                {p.hemophilia_type ? `${p.hemophilia_type} :نوع الهيموفيليا` : "نوع غير محدد"}
+                {p.hemophilia_type ? `هيموفيليا ${p.hemophilia_type}` : "نوع غير محدد"}
               </p>
             </div>
 
