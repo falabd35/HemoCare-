@@ -3,7 +3,13 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import DoctorLayout from "@/components/layout/DoctorLayout";
 import { useNavigate } from "react-router-dom";
-import { Plus, ChevronLeft } from "lucide-react";
+import { Plus, CalendarCheck, Clock } from "lucide-react";
+
+const statusStyle: Record<string, string> = {
+  قادمة: "bg-primary/10 text-primary",
+  مؤكد: "bg-green-50 text-green-700",
+  ملغي: "bg-destructive/10 text-destructive",
+};
 
 export default function DoctorAppointmentsPage() {
   const { user } = useAuth();
@@ -42,12 +48,8 @@ export default function DoctorAppointmentsPage() {
   return (
     <DoctorLayout>
       {/* Header */}
-      <div className="bg-card px-5 pt-6 pb-4 flex items-center justify-between">
-        <button onClick={() => navigate(-1)} className="text-muted-foreground">
-          <ChevronLeft size={22} />
-        </button>
-        <h1 className="text-xl font-bold text-foreground">المواعيد</h1>
-        <div className="w-6" />
+      <div className="bg-card px-5 pt-6 pb-4">
+        <h1 className="text-xl font-bold text-foreground text-center">المواعيد</h1>
       </div>
 
       <div className="px-4 pt-4 pb-28 space-y-3">
@@ -55,19 +57,45 @@ export default function DoctorAppointmentsPage() {
           <p className="text-center text-muted-foreground py-8">جاري التحميل...</p>
         )}
         {!loading && appointments.length === 0 && (
-          <p className="text-center text-muted-foreground py-8">لا توجد مواعيد</p>
+          <div className="text-center py-12">
+            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+              <CalendarCheck size={28} className="text-muted-foreground" />
+            </div>
+            <p className="text-muted-foreground text-sm mb-4">لا توجد مواعيد</p>
+            <button
+              onClick={() => navigate("/doctor/appointments/add")}
+              className="px-6 py-3 bg-primary text-primary-foreground rounded-xl text-sm font-semibold"
+            >
+              إضافة موعد
+            </button>
+          </div>
         )}
         {appointments.map((a) => (
           <div
             key={a.id}
-            className="bg-card rounded-2xl p-5 border border-border"
+            className="bg-card rounded-2xl p-5 border border-border space-y-3"
           >
-            <div className="text-center space-y-1">
+            <div className="flex items-center justify-between">
+              <span
+                className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                  statusStyle[a.status] || statusStyle["قادمة"]
+                }`}
+              >
+                {a.status}
+              </span>
               <p className="font-bold text-foreground text-base">{a.patient_name}</p>
-              <p className="text-sm text-muted-foreground">
-                تاريخ الموعد: {a.appointment_date}
-              </p>
-              <p className="text-sm text-muted-foreground">الحالة: {a.status}</p>
+            </div>
+            <div className="flex items-center justify-end gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <span>{a.appointment_date}</span>
+                <CalendarCheck size={14} />
+              </div>
+              {a.appointment_time && (
+                <div className="flex items-center gap-1">
+                  <span>{a.appointment_time}</span>
+                  <Clock size={14} />
+                </div>
+              )}
             </div>
           </div>
         ))}
