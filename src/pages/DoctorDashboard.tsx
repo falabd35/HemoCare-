@@ -76,34 +76,34 @@ export default function DoctorDashboard() {
   return (
     <DoctorLayout>
       {/* Header */}
-      <div className="bg-card px-5 pt-6 pb-4">
-        <div className="flex items-center gap-3 justify-end">
-          <div className="text-right">
+      <div className="bg-card px-5 pt-6 pb-4" dir="rtl">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+            <span className="text-primary text-lg">🩺</span>
+          </div>
+          <div>
             <p className="text-sm text-muted-foreground">مرحبًا</p>
             <h1 className="text-lg font-bold text-foreground">
               {doctorName || "جاري التحميل..."}
             </h1>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
-            <span className="text-primary text-lg">🩺</span>
-          </div>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="px-4 pt-4 pb-6 space-y-3">
+      <div className="px-4 pt-4 pb-6 space-y-3" dir="rtl">
         {stats.map((stat) => (
           <button
             key={stat.label}
             onClick={() => navigate(stat.path)}
-            className="w-full bg-card rounded-2xl p-5 flex items-center justify-between border border-border hover:shadow-sm transition-shadow"
+            className="w-full bg-card rounded-2xl p-5 flex flex-row-reverse items-center justify-between border border-border hover:shadow-sm transition-shadow"
           >
+            <div>
+              <p className="text-base font-semibold text-foreground text-right">{stat.label}</p>
+              <p className="text-2xl font-bold text-foreground text-right">{stat.value}</p>
+            </div>
             <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center">
               {stat.icon}
-            </div>
-            <div className="text-right">
-              <p className="text-base font-semibold text-foreground">{stat.label}</p>
-              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
             </div>
           </button>
         ))}
