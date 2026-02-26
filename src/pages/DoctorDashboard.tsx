@@ -96,11 +96,11 @@ export default function DoctorDashboard() {
           <button
             key={stat.label}
             onClick={() => navigate(stat.path)}
-            className="w-full bg-card rounded-2xl p-5 flex flex-row-reverse items-center justify-between border border-border hover:shadow-sm transition-shadow"
+            className="w-full bg-card rounded-2xl p-5 flex items-center justify-between border border-border hover:shadow-sm transition-shadow"
           >
-            <div>
-              <p className="text-base font-semibold text-foreground text-right">{stat.label}</p>
-              <p className="text-2xl font-bold text-foreground text-right">{stat.value}</p>
+            <div className="text-right">
+              <p className="text-base font-semibold text-foreground">{stat.label}</p>
+              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
             </div>
             <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center">
               {stat.icon}
