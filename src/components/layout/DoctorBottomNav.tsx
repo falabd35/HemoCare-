@@ -2,8 +2,7 @@ import { Home, Users, CalendarCheck, User } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const tabs = [
-  { path: "/doctor/profile", label: "الملف", icon: User },
-  { path: "/doctor/appointments", label: "المواعيد", icon: CalendarCheck },
+  { path: "/doctor/profile", label: "الملف الشخصي", icon: User },
   { path: "/doctor/patients", label: "المرضى", icon: Users },
   { path: "/", label: "الرئيسية", icon: Home },
 ];
