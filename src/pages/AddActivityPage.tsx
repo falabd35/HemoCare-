@@ -108,7 +108,7 @@ export default function AddActivityPage() {
                     <span className="text-sm font-semibold">{a.activity_type}</span>
                     <span className="text-xs text-muted-foreground block">{a.duration} دقيقة</span>
                   </div>
-                  <div className="text-left">
+                  <div className="text-start">
                     <SeverityBadge severity={a.intensity === "عالي" ? "عالي" : a.intensity} />
                     <span className="text-xs text-muted-foreground block mt-1">{a.activity_date}</span>
                   </div>

@@ -44,7 +44,7 @@ export default function AddDosePage() {
       <div className="px-4 py-6 space-y-4">
         <div className="bg-card rounded-xl p-5 border border-border space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">نوع الفاكتور</label>
+            <label className="block text-sm font-medium mb-1 text-right">نوع الفاكتور</label>
             <input
               value={form.factor_type}
               onChange={(e) => setForm({ ...form, factor_type: e.target.value })}
@@ -53,7 +53,7 @@ export default function AddDosePage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">كمية الجرعة</label>
+            <label className="block text-sm font-medium mb-1 text-right">كمية الجرعة</label>
             <input
               type="number"
               value={form.quantity}
@@ -63,7 +63,7 @@ export default function AddDosePage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">تاريخ الجرعة</label>
+            <label className="block text-sm font-medium mb-1 text-right">تاريخ الجرعة</label>
             <input
               type="date"
               value={form.dose_date}
@@ -72,7 +72,7 @@ export default function AddDosePage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">وقت الجرعة</label>
+            <label className="block text-sm font-medium mb-1 text-right">وقت الجرعة</label>
             <div className="flex gap-3">
               <input type="number" min="0" max="23" value={form.dose_hour}
                 onChange={(e) => setForm({ ...form, dose_hour: e.target.value })}
@@ -83,7 +83,7 @@ export default function AddDosePage() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">ملاحظات (اختياري)</label>
+            <label className="block text-sm font-medium mb-1 text-right">ملاحظات (اختياري)</label>
             <textarea
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}

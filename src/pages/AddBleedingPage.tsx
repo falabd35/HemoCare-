@@ -49,7 +49,7 @@ export default function AddBleedingPage() {
       <div className="px-4 py-6 space-y-4">
         <div className="bg-card rounded-xl p-5 border border-border space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">نوع النزيف</label>
+            <label className="block text-sm font-medium mb-1 text-right">نوع النزيف</label>
             <select value={form.bleeding_type} onChange={(e) => setForm({ ...form, bleeding_type: e.target.value })}
               className="w-full px-4 py-3 rounded-lg border border-border bg-background text-sm">
               <option value="">اختر نوع النزيف</option>
@@ -57,7 +57,7 @@ export default function AddBleedingPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">مكان النزيف</label>
+            <label className="block text-sm font-medium mb-1 text-right">مكان النزيف</label>
             <select value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}
               className="w-full px-4 py-3 rounded-lg border border-border bg-background text-sm">
               <option value="">حدد مكان النزيف</option>
@@ -65,7 +65,7 @@ export default function AddBleedingPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">شدة النزيف</label>
+            <label className="block text-sm font-medium mb-1 text-right">شدة النزيف</label>
             <div className="flex gap-2">
               {severities.map(s => (
                 <button key={s} type="button" onClick={() => setForm({ ...form, severity: s })}
@@ -78,19 +78,19 @@ export default function AddBleedingPage() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">تاريخ النزيف</label>
+            <label className="block text-sm font-medium mb-1 text-right">تاريخ النزيف</label>
             <input type="date" value={form.bleeding_date}
               onChange={(e) => setForm({ ...form, bleeding_date: e.target.value })}
               className="w-full px-4 py-3 rounded-lg border border-border bg-background text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">وقت النزيف</label>
+            <label className="block text-sm font-medium mb-1 text-right">وقت النزيف</label>
             <input type="time" value={form.bleeding_time}
               onChange={(e) => setForm({ ...form, bleeding_time: e.target.value })}
               className="w-full px-4 py-3 rounded-lg border border-border bg-background text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-left">ملاحظات إضافية (اختياري)</label>
+            <label className="block text-sm font-medium mb-1 text-right">ملاحظات إضافية (اختياري)</label>
             <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })}
               className="w-full px-4 py-3 rounded-lg border border-border bg-background text-sm resize-none h-20"
               placeholder="اكتب ملاحظاتك هنا ..." />

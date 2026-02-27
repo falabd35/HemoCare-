@@ -30,20 +30,20 @@ export default function BleedingListPage() {
         {logs.map((l) => (
           <div key={l.id} className="bg-card rounded-xl p-4 border border-border space-y-2">
             <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">التاريخ:</span>
               <span className="font-bold">{l.bleeding_date}</span>
-              <span className="text-muted-foreground">:التاريخ</span>
             </div>
             <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">نوع النزيف:</span>
               <span>{l.bleeding_type}</span>
-              <span className="text-muted-foreground">:نوع النزيف</span>
             </div>
             <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">المكان:</span>
               <span>{l.location}</span>
-              <span className="text-muted-foreground">:المكان</span>
             </div>
             <div className="flex justify-between items-center text-sm">
+              <span className="text-muted-foreground">الشدة:</span>
               <SeverityBadge severity={l.severity === "شديد" ? "شديدة" : l.severity === "متوسط" ? "متوسطة" : l.severity} />
-              <span className="text-muted-foreground">:الشدة</span>
             </div>
           </div>
         ))}
