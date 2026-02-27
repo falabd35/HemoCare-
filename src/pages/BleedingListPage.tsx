@@ -6,6 +6,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import SeverityBadge from "@/components/ui/SeverityBadge";
 import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function BleedingListPage() {
   const { user } = useAuth();
@@ -48,10 +49,16 @@ export default function BleedingListPage() {
           </div>
         ))}
       </div>
-      <button onClick={() => navigate("/bleeding/add")}
-        className="fixed bottom-24 left-4 right-4 max-w-md mx-auto py-3 bg-accent text-accent-foreground rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
-        <Plus size={18} /> اضافة نزيف
-      </button>
+      <motion.button
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.3 }}
+        onClick={() => navigate("/bleeding/add")}
+        className="absolute bottom-6 left-4 z-50 h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-[0_4px_14px_hsl(var(--primary)/0.4)] flex items-center justify-center active:scale-95 transition-transform"
+        aria-label="إضافة نزيف"
+      >
+        <Plus size={24} />
+      </motion.button>
     </MobileLayout>
   );
 }
