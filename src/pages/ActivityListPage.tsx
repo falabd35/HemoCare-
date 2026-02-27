@@ -49,13 +49,16 @@ export default function ActivityListPage() {
           </motion.div>
         ))}
       </div>
-      <Button
+      <motion.button
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.3 }}
         onClick={() => navigate("/add-activity")}
-        size="icon"
-        className="fixed bottom-24 left-4 z-50 h-14 w-14 rounded-full shadow-lg"
+        className="absolute bottom-6 left-4 z-50 h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-[0_4px_14px_hsl(var(--primary)/0.4)] flex items-center justify-center active:scale-95 transition-transform"
+        aria-label="إضافة نشاط جديد"
       >
         <Plus size={24} />
-      </Button>
+      </motion.button>
     </MobileLayout>
   );
 }
