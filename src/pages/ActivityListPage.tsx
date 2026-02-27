@@ -26,10 +26,6 @@ export default function ActivityListPage() {
     <MobileLayout showNav={false}>
       <PageHeader title="سجل النشاط البدني" />
       <div className="px-4 py-4 space-y-3">
-        <Button onClick={() => navigate("/add-activity")} className="w-full gap-2">
-          <Plus size={18} />
-          إضافة نشاط جديد
-        </Button>
         {activities.length === 0 && (
           <p className="text-center text-muted-foreground py-8">لا توجد أنشطة مسجلة</p>
         )}
@@ -53,6 +49,13 @@ export default function ActivityListPage() {
           </motion.div>
         ))}
       </div>
+      <Button
+        onClick={() => navigate("/add-activity")}
+        size="icon"
+        className="fixed bottom-24 left-4 z-50 h-14 w-14 rounded-full shadow-lg"
+      >
+        <Plus size={24} />
+      </Button>
     </MobileLayout>
   );
 }
