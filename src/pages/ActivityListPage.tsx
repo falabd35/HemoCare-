@@ -5,8 +5,9 @@ import MobileLayout from "@/components/layout/MobileLayout";
 import PageHeader from "@/components/layout/PageHeader";
 import SeverityBadge from "@/components/ui/SeverityBadge";
 import { useNavigate } from "react-router-dom";
-import { Footprints } from "lucide-react";
+import { Footprints, Plus } from "lucide-react";
 import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
 
 export default function ActivityListPage() {
   const { user } = useAuth();
@@ -25,6 +26,10 @@ export default function ActivityListPage() {
     <MobileLayout showNav={false}>
       <PageHeader title="سجل النشاط البدني" />
       <div className="px-4 py-4 space-y-3">
+        <Button onClick={() => navigate("/add-activity")} className="w-full gap-2">
+          <Plus size={18} />
+          إضافة نشاط جديد
+        </Button>
         {activities.length === 0 && (
           <p className="text-center text-muted-foreground py-8">لا توجد أنشطة مسجلة</p>
         )}
