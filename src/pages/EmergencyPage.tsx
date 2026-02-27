@@ -26,23 +26,23 @@ export default function EmergencyPage() {
       <div className="px-4 py-6 space-y-4">
         {/* Patient Info */}
         <div className="bg-card rounded-xl p-5 border border-border">
-          <div className="flex items-center gap-2 justify-end mb-3">
-            <h3 className="text-base font-bold">معلومات المريض</h3>
+          <div className="flex items-center gap-2 mb-3">
             <Info size={18} className="text-accent" />
+            <h3 className="text-base font-bold">معلومات المريض</h3>
           </div>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span>{profile?.hemophilia_type ? `نوع ${profile.hemophilia_type}` : "—"}</span><span className="text-muted-foreground">نوع الهيموفيليا</span></div>
-            <div className="flex justify-between"><span>{profile?.hemophilia_severity || "—"}</span><span className="text-muted-foreground">شدة المرض</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">نوع الهيموفيليا</span><span>{profile?.hemophilia_type ? `نوع ${profile.hemophilia_type}` : "—"}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">شدة المرض</span><span>{profile?.hemophilia_severity || "—"}</span></div>
           </div>
         </div>
 
         {/* Doctor */}
         <div className="bg-card rounded-xl p-5 border border-border">
-          <div className="flex items-center gap-2 justify-end mb-3">
-            <h3 className="text-base font-bold">الطبيب المعالج</h3>
+          <div className="flex items-center gap-2 mb-3">
             <Users size={18} className="text-accent" />
+            <h3 className="text-base font-bold">الطبيب المعالج</h3>
           </div>
-          <div className="text-center text-sm mb-3">
+          <div className="text-right text-sm mb-3">
             <p className="font-semibold">{profile?.assigned_doctor_name || "لم يتم تحديد"}</p>
             <p className="text-muted-foreground">{profile?.assigned_doctor_specialty || ""}</p>
           </div>
@@ -56,11 +56,11 @@ export default function EmergencyPage() {
 
         {/* Family Contact */}
         <div className="bg-card rounded-xl p-5 border border-border">
-          <div className="flex items-center gap-2 justify-end mb-3">
-            <h3 className="text-base font-bold">شخص من العائلة</h3>
+          <div className="flex items-center gap-2 mb-3">
             <Users size={18} className="text-accent" />
+            <h3 className="text-base font-bold">شخص من العائلة</h3>
           </div>
-          <div className="text-center text-sm mb-3">
+          <div className="text-right text-sm mb-3">
             <p className="font-semibold">{profile?.emergency_contact_name || "لم يتم تحديد"} {profile?.emergency_contact_relation ? `(${profile.emergency_contact_relation})` : ""}</p>
           </div>
           {profile?.emergency_contact_phone && (
@@ -73,11 +73,11 @@ export default function EmergencyPage() {
 
         {/* Nearest Hospital */}
         <div className="bg-card rounded-xl p-5 border border-border">
-          <div className="flex items-center gap-2 justify-end mb-3">
-            <h3 className="text-base font-bold">أقرب مستشفى</h3>
+          <div className="flex items-center gap-2 mb-3">
             <Building2 size={18} className="text-accent" />
+            <h3 className="text-base font-bold">أقرب مستشفى</h3>
           </div>
-          <div className="text-center text-sm mb-3">
+          <div className="text-right text-sm mb-3">
             <p className="font-semibold">{profile?.nearest_hospital_name || "لم يتم تحديد"}</p>
             <p className="text-muted-foreground">{profile?.nearest_hospital_address || ""}</p>
           </div>
