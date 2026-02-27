@@ -2,9 +2,9 @@ import { Home, ClipboardList, User } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const tabs = [
-  { path: "/profile", label: "الملف الشخصي", icon: User },
-  { path: "/records", label: "السجلات", icon: ClipboardList },
   { path: "/patient", label: "الرئيسية", icon: Home },
+  { path: "/records", label: "السجلات", icon: ClipboardList },
+  { path: "/profile", label: "الملف الشخصي", icon: User },
 ];
 
 export default function BottomNav() {
