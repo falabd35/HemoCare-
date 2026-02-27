@@ -92,7 +92,7 @@ export default function AddActivityPage() {
         </div>
 
         <button onClick={handleSave} disabled={loading}
-          className="w-full py-3 bg-accent text-accent-foreground rounded-xl font-semibold text-sm disabled:opacity-50">
+          className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-semibold text-sm disabled:opacity-50">
           {loading ? "جاري الحفظ..." : "حفظ النشاط"}
         </button>
 
